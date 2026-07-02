@@ -1,0 +1,3980 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EuroCV Studio — Europass-inspired CV Maker</title>
+  <style>
+    :root {
+      --bg: #f3f7fc;
+      --card: #ffffff;
+      --line: #dbe5f2;
+      --text: #172033;
+      --muted: #5f6d84;
+      --brand: #1457c8;
+      --brand-2: #0f2e6f;
+      --success: #12865b;
+      --danger: #dc3b55;
+      --shadow: 0 22px 60px rgba(15, 46, 111, 0.12);
+      --radius: 20px;
+      --paper-shadow: 0 20px 55px rgba(13, 26, 55, 0.14);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(20, 87, 200, 0.08), transparent 28%),
+        radial-gradient(circle at top right, rgba(255, 199, 44, 0.12), transparent 26%),
+        var(--bg);
+      color: var(--text);
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, input, textarea, select {
+      font: inherit;
+    }
+
+    .top-ribbon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 10px 18px;
+      background: #0f2e6f;
+      color: #fff;
+      font-size: 14px;
+      text-align: center;
+    }
+
+    .flag-badge {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at center, #ffd53f 0 1px, transparent 2px),
+        #1457c8;
+      position: relative;
+      box-shadow: inset 0 0 0 2px rgba(255,255,255,0.18);
+    }
+
+    .flag-badge::before {
+      content: "✦ ✦ ✦";
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      font-size: 7px;
+      color: #ffd53f;
+      letter-spacing: 1px;
+      transform: translateY(-1px);
+    }
+
+    .container {
+      width: min(1400px, calc(100% - 32px));
+      margin: 0 auto;
+    }
+
+    .navbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 20px 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-weight: 800;
+      font-size: 21px;
+      letter-spacing: -0.03em;
+    }
+
+    .brand-mark {
+      width: 48px;
+      height: 48px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #1457c8, #0f2e6f 70%, #ffd53f);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .brand-mark::before,
+    .brand-mark::after {
+      content: "";
+      position: absolute;
+      background: rgba(255,255,255,0.2);
+      border-radius: 999px;
+    }
+
+    .brand-mark::before {
+      width: 140%;
+      height: 14px;
+      transform: rotate(-35deg);
+      top: 10px;
+      left: -14px;
+    }
+
+    .brand-mark::after {
+      width: 120%;
+      height: 10px;
+      transform: rotate(-35deg);
+      bottom: 10px;
+      right: -10px;
+    }
+
+    .brand small {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      margin-top: 2px;
+      letter-spacing: 0;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .ghost-btn,
+    .primary-btn,
+    .soft-btn,
+    .danger-btn {
+      border: 0;
+      border-radius: 14px;
+      padding: 12px 16px;
+      cursor: pointer;
+      font-weight: 700;
+      transition: 0.18s ease;
+    }
+
+    .primary-btn {
+      background: linear-gradient(135deg, var(--brand), var(--brand-2));
+      color: #fff;
+      box-shadow: 0 14px 30px rgba(20, 87, 200, 0.25);
+    }
+
+    .primary-btn:hover,
+    .ghost-btn:hover,
+    .soft-btn:hover,
+    .danger-btn:hover,
+    .template-card:hover,
+    .panel:hover,
+    .stat-card:hover {
+      transform: translateY(-2px);
+    }
+
+    .ghost-btn {
+      background: #fff;
+      color: var(--brand-2);
+      box-shadow: 0 10px 24px rgba(15, 46, 111, 0.08);
+    }
+
+    .soft-btn {
+      background: #eef4ff;
+      color: var(--brand-2);
+    }
+
+    .danger-btn {
+      background: #fff1f4;
+      color: var(--danger);
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.12fr 0.88fr;
+      gap: 26px;
+      align-items: stretch;
+      padding: 10px 0 24px;
+    }
+
+    .hero-card,
+    .hero-preview,
+    .panel,
+    .stat-card,
+    .template-card,
+    .preview-shell {
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid rgba(219, 229, 242, 0.9);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(8px);
+    }
+
+    .hero-card {
+      padding: 38px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-card::after {
+      content: "";
+      position: absolute;
+      width: 300px;
+      height: 300px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(20, 87, 200, 0.12), transparent 60%);
+      right: -80px;
+      top: -80px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: #eef4ff;
+      color: var(--brand-2);
+      border: 1px solid #d6e5ff;
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      margin-bottom: 20px;
+    }
+
+    .hero h1 {
+      margin: 0 0 14px;
+      font-size: clamp(36px, 5vw, 62px);
+      line-height: 1.02;
+      letter-spacing: -0.045em;
+      max-width: 10ch;
+    }
+
+    .hero p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 17px;
+      line-height: 1.7;
+      max-width: 62ch;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 24px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-points {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 26px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .point {
+      background: #f7faff;
+      border: 1px solid #e2ebf8;
+      border-radius: 18px;
+      padding: 16px;
+    }
+
+    .point strong {
+      display: block;
+      font-size: 13px;
+      color: var(--brand-2);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 6px;
+    }
+
+    .point span {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .hero-preview {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      justify-content: center;
+    }
+
+    .mini-window {
+      border-radius: 22px;
+      border: 1px solid #d8e3f2;
+      background: linear-gradient(180deg, #fbfdff, #f2f7ff);
+      padding: 18px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.9);
+    }
+
+    .mini-dots {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .mini-dots span {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: block;
+      background: #c7d5ea;
+    }
+
+    .mini-dots span:nth-child(1) { background: #ff6b7d; }
+    .mini-dots span:nth-child(2) { background: #ffd53f; }
+    .mini-dots span:nth-child(3) { background: #4dd598; }
+
+    .mini-layout {
+      display: grid;
+      grid-template-columns: 106px 1fr;
+      gap: 14px;
+      min-height: 320px;
+    }
+
+    .mini-side {
+      border-radius: 16px;
+      background: linear-gradient(180deg, #1457c8, #0f2e6f);
+      padding: 14px;
+      color: #dbe9ff;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .mini-avatar {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #fff, rgba(255,255,255,0.6));
+      align-self: center;
+      margin-bottom: 6px;
+    }
+
+    .mini-line,
+    .mini-pill,
+    .mini-text {
+      border-radius: 999px;
+      background: rgba(255,255,255,0.2);
+      height: 9px;
+    }
+
+    .mini-line:nth-child(2) { width: 78%; }
+    .mini-line:nth-child(3) { width: 60%; }
+    .mini-pill { width: 82%; }
+
+    .mini-main {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .mini-header {
+      border-radius: 16px;
+      background: #fff;
+      border: 1px solid #e0e9f7;
+      padding: 18px;
+    }
+
+    .mini-title {
+      width: 56%;
+      height: 18px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #1457c8, #6f9df2);
+      margin-bottom: 10px;
+    }
+
+    .mini-subtitle {
+      width: 40%;
+      height: 10px;
+      border-radius: 999px;
+      background: #d9e5f7;
+    }
+
+    .mini-cards {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .mini-card {
+      border-radius: 16px;
+      background: #fff;
+      border: 1px solid #e0e9f7;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .mini-text { background: #e2ebf8; }
+    .mini-card .mini-text:nth-child(1) { width: 42%; height: 11px; background: #7b9fe0; }
+    .mini-card .mini-text:nth-child(2) { width: 85%; }
+    .mini-card .mini-text:nth-child(3) { width: 72%; }
+    .mini-card .mini-text:nth-child(4) { width: 62%; }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 18px;
+      margin: 18px 0 34px;
+    }
+
+    .stat-card {
+      padding: 22px;
+      transition: 0.18s ease;
+    }
+
+    .stat-card strong {
+      display: block;
+      font-size: 30px;
+      letter-spacing: -0.04em;
+      margin-bottom: 8px;
+      color: var(--brand-2);
+    }
+
+    .stat-card span {
+      color: var(--muted);
+      line-height: 1.5;
+      font-size: 14px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 20px;
+      margin: 28px 0 18px;
+    }
+
+    .section-header h2 {
+      margin: 0;
+      font-size: clamp(28px, 3vw, 42px);
+      letter-spacing: -0.04em;
+    }
+
+    .section-header p {
+      margin: 8px 0 0;
+      color: var(--muted);
+      max-width: 68ch;
+      line-height: 1.7;
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 16px 0 22px;
+    }
+
+    .filter-chip {
+      border: 1px solid #d9e4f4;
+      background: #fff;
+      color: var(--muted);
+      padding: 10px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: 700;
+      transition: 0.18s ease;
+    }
+
+    .filter-chip.active {
+      background: linear-gradient(135deg, var(--brand), var(--brand-2));
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 10px 20px rgba(20, 87, 200, 0.2);
+    }
+
+    .template-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .template-card {
+      padding: 18px;
+      cursor: pointer;
+      transition: 0.18s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .template-card.active {
+      border-color: rgba(20, 87, 200, 0.35);
+      box-shadow: 0 20px 50px rgba(20, 87, 200, 0.18);
+    }
+
+    .template-card::after {
+      content: "";
+      position: absolute;
+      width: 130px;
+      height: 130px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,255,255,0.35), transparent 60%);
+      top: -35px;
+      right: -35px;
+      pointer-events: none;
+    }
+
+    .template-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .template-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.68);
+      border: 1px solid rgba(255,255,255,0.55);
+      font-size: 12px;
+      font-weight: 800;
+      color: rgba(15, 32, 58, 0.88);
+    }
+
+    .palette {
+      display: flex;
+      gap: 6px;
+    }
+
+    .palette span {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      display: block;
+      border: 1px solid rgba(17, 24, 39, 0.12);
+    }
+
+    .template-thumb {
+      border-radius: 18px;
+      background: rgba(255,255,255,0.9);
+      border: 1px solid rgba(255,255,255,0.7);
+      padding: 12px;
+      height: 220px;
+      position: relative;
+      z-index: 1;
+      overflow: hidden;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.8);
+    }
+
+    .thumb-frame {
+      display: grid;
+      grid-template-columns: 26% 1fr;
+      gap: 8px;
+      height: 100%;
+    }
+
+    .thumb-frame.topbar {
+      grid-template-columns: 1fr;
+      grid-template-rows: 54px 1fr;
+    }
+
+    .thumb-frame.minimal {
+      grid-template-columns: 1fr;
+      grid-template-rows: 76px 1fr;
+    }
+
+    .thumb-side,
+    .thumb-head,
+    .thumb-main,
+    .thumb-col,
+    .thumb-row {
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .thumb-side { background: var(--thumb-accent); }
+    .thumb-head { background: linear-gradient(90deg, var(--thumb-accent), var(--thumb-accent-2)); }
+    .thumb-main {
+      background: #fff;
+      border: 1px solid rgba(15, 23, 42, 0.06);
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .thumb-stack {
+      display: grid;
+      gap: 8px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      height: 100%;
+    }
+
+    .thumb-col {
+      background: #f7faff;
+      border: 1px solid #ecf2fb;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .thumb-row {
+      background: #eef4ff;
+      height: 9px;
+    }
+
+    .thumb-row.small { width: 56%; }
+    .thumb-row.med { width: 75%; }
+    .thumb-row.long { width: 92%; }
+
+    .template-card h3 {
+      margin: 14px 0 6px;
+      font-size: 18px;
+      letter-spacing: -0.03em;
+      position: relative;
+      z-index: 1;
+    }
+
+    .template-card p {
+      margin: 0;
+      color: rgba(23, 32, 51, 0.78);
+      font-size: 14px;
+      line-height: 1.55;
+      position: relative;
+      z-index: 1;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 430px 1fr;
+      gap: 22px;
+      margin: 28px 0 44px;
+      align-items: start;
+    }
+
+    .panel {
+      padding: 22px;
+      transition: 0.18s ease;
+    }
+
+    .panel h3 {
+      margin: 0 0 8px;
+      font-size: 22px;
+      letter-spacing: -0.03em;
+    }
+
+    .panel > p {
+      margin: 0 0 18px;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+
+    .editor-scroll {
+      max-height: calc(100vh - 110px);
+      overflow: auto;
+      padding-right: 6px;
+    }
+
+    .editor-scroll::-webkit-scrollbar,
+    .preview-scroll::-webkit-scrollbar {
+      width: 10px;
+      height: 10px;
+    }
+
+    .editor-scroll::-webkit-scrollbar-thumb,
+    .preview-scroll::-webkit-scrollbar-thumb {
+      background: #cfd9ea;
+      border-radius: 999px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .form-group label,
+    .section-title {
+      font-weight: 800;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--brand-2);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .panel input,
+    .panel textarea,
+    .panel select {
+      width: 100%;
+      border: 1px solid #d7e1f0;
+      background: #fbfdff;
+      color: var(--text);
+      border-radius: 14px;
+      padding: 12px 14px;
+      outline: none;
+      transition: 0.18s ease;
+    }
+
+    .panel input:focus,
+    .panel textarea:focus,
+    .panel select:focus {
+      border-color: rgba(20, 87, 200, 0.42);
+      box-shadow: 0 0 0 4px rgba(20, 87, 200, 0.1);
+      background: #fff;
+    }
+
+    textarea {
+      min-height: 110px;
+      resize: vertical;
+    }
+
+    .block {
+      border: 1px solid #dbe5f2;
+      background: linear-gradient(180deg, #ffffff, #fbfdff);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .block-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .block-head strong {
+      font-size: 16px;
+      letter-spacing: -0.02em;
+    }
+
+    .mini-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .utility-actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .hint {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+      margin-top: 6px;
+    }
+
+    .ai-status {
+      min-height: 18px;
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .ai-status.success { color: var(--success); }
+    .ai-status.error { color: var(--danger); }
+    .ai-status.loading { color: var(--brand-2); }
+
+    .ai-note {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid #dbe5f2;
+      background: #f7faff;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.65;
+    }
+
+    .cover-letter-shell {
+      margin-top: 18px;
+      padding: 18px;
+      border-radius: 24px;
+      border: 1px solid rgba(219, 229, 242, 0.9);
+      background: linear-gradient(180deg, #ffffff, #fbfdff);
+    }
+
+    .cover-letter-paper {
+      width: min(100%, 860px);
+      margin: 0 auto;
+      background: #fff;
+      border-radius: 26px;
+      border: 1px solid rgba(20, 30, 48, 0.08);
+      box-shadow: var(--paper-shadow);
+      padding: 34px 34px 40px;
+      color: #1c2435;
+      line-height: 1.8;
+      white-space: pre-wrap;
+    }
+
+    .cover-letter-paper h4 {
+      margin: 0 0 10px;
+      font-size: 26px;
+      letter-spacing: -0.03em;
+      color: var(--brand-2);
+    }
+
+    .cover-letter-paper .meta {
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 18px;
+    }
+
+    .cover-letter-empty {
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    .auth-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .list-card {
+      border: 1px solid #dbe5f2;
+      background: #fbfdff;
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+
+    .list-card strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 15px;
+    }
+
+    .list-card small {
+      color: var(--muted);
+      display: block;
+      line-height: 1.5;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .urdu-ui .top-ribbon,
+    .urdu-ui .navbar,
+    .urdu-ui .hero-card,
+    .urdu-ui .hero-preview,
+    .urdu-ui .stats,
+    .urdu-ui .template-section,
+    .urdu-ui .section-header,
+    .urdu-ui .editor-panel,
+    .urdu-ui .preview-toolbar,
+    .urdu-ui .site-footer,
+    .urdu-ui .footer-note {
+      direction: rtl;
+      text-align: right;
+    }
+
+    .urdu-ui .brand {
+      flex-direction: row-reverse;
+    }
+
+    .urdu-ui .nav-actions,
+    .urdu-ui .hero-actions,
+    .urdu-ui .block-head,
+    .urdu-ui .preview-toolbar,
+    .urdu-ui .mini-actions,
+    .urdu-ui .utility-actions,
+    .urdu-ui .hero-points,
+    .urdu-ui .section-header,
+    .urdu-ui .auth-grid {
+      direction: rtl;
+    }
+
+    .urdu-ui .form-group label,
+    .urdu-ui .section-title,
+    .urdu-ui .panel > p,
+    .urdu-ui .hint,
+    .urdu-ui .ai-note,
+    .urdu-ui .point span,
+    .urdu-ui .template-card p,
+    .urdu-ui .stat-card span {
+      text-align: right;
+    }
+
+    .cv-paper,
+    .cover-letter-paper {
+      direction: ltr;
+      text-align: left;
+    }
+
+    .toggle {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 12px 0 6px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .toggle input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--brand);
+    }
+
+    .preview-shell {
+      padding: 18px;
+      position: sticky;
+      top: 18px;
+      overflow: hidden;
+    }
+
+    .preview-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 6px 4px 16px;
+    }
+
+    .preview-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .preview-meta strong {
+      font-size: 20px;
+      letter-spacing: -0.03em;
+    }
+
+    .preview-meta span {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .preview-toolbar .nav-actions {
+      gap: 10px;
+    }
+
+    .preview-scroll {
+      overflow: auto;
+      max-height: calc(100vh - 170px);
+      padding: 6px 6px 10px;
+    }
+
+    .cv-paper {
+      width: min(100%, 860px);
+      margin: 0 auto;
+      min-height: 1100px;
+      background: var(--paper-bg, #fff);
+      color: var(--paper-text, #152031);
+      box-shadow: var(--paper-shadow);
+      border-radius: 28px;
+      overflow: hidden;
+      position: relative;
+      border: 1px solid rgba(14, 23, 38, 0.08);
+      --accent: #1457c8;
+      --accent-2: #0f2e6f;
+      --sidebar: #f3f7fc;
+      --muted-paper: #68778f;
+      --card-paper: #ffffff;
+      --divider-paper: rgba(20, 30, 48, 0.09);
+      --font-main: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-family: var(--font-main);
+    }
+
+    .cv-paper.serif {
+      --font-main: Georgia, "Times New Roman", serif;
+    }
+
+    .cv-paper.rounded {
+      --font-main: Avenir, Inter, system-ui, sans-serif;
+    }
+
+    .cv-paper.compact .cv-summary,
+    .cv-paper.compact .cv-section { margin-bottom: 16px; }
+
+    .cv-paper.creative::before {
+      content: "";
+      position: absolute;
+      inset: 0 auto auto 0;
+      width: 280px;
+      height: 180px;
+      background: linear-gradient(135deg, rgba(255,255,255,0.18), transparent 55%);
+      transform: translate(-50px, -50px) rotate(-14deg);
+      pointer-events: none;
+    }
+
+    .cv-header {
+      padding: 34px 36px 26px;
+      position: relative;
+      background: var(--header-bg, linear-gradient(135deg, rgba(20,87,200,0.05), rgba(15,46,111,0.02)));
+      border-bottom: 1px solid var(--divider-paper);
+    }
+
+    .cv-paper.mode-eu .cv-header {
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      color: #fff;
+      border-bottom: 0;
+    }
+
+    .cv-paper.mode-eu .cv-name,
+    .cv-paper.mode-eu .cv-title,
+    .cv-paper.mode-eu .cv-contact,
+    .cv-paper.mode-eu .chip,
+    .cv-paper.mode-creative .cv-header .cv-title,
+    .cv-paper.mode-creative .cv-header .cv-contact {
+      color: inherit;
+    }
+
+    .cv-paper.mode-eu .chip {
+      background: rgba(255,255,255,0.16);
+      border-color: rgba(255,255,255,0.18);
+    }
+
+    .cv-header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 22px;
+    }
+
+    .cv-header-main {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .cv-name {
+      margin: 0;
+      font-size: clamp(34px, 5vw, 48px);
+      line-height: 0.98;
+      letter-spacing: -0.05em;
+    }
+
+    .cv-title {
+      margin: 10px 0 0;
+      font-size: 18px;
+      letter-spacing: 0.02em;
+      color: var(--muted-paper);
+      font-weight: 700;
+    }
+
+    .cv-contact {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+      color: var(--muted-paper);
+      font-size: 13px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(20, 30, 48, 0.08);
+      background: rgba(255,255,255,0.85);
+      padding: 8px 12px;
+      line-height: 1;
+      white-space: nowrap;
+    }
+
+    .cv-photo {
+      width: 108px;
+      height: 108px;
+      border-radius: 28px;
+      overflow: hidden;
+      flex: 0 0 auto;
+      border: 4px solid rgba(255,255,255,0.35);
+      background: linear-gradient(135deg, rgba(20, 87, 200, 0.08), rgba(15, 46, 111, 0.16));
+      display: grid;
+      place-items: center;
+      box-shadow: 0 18px 32px rgba(14, 32, 74, 0.16);
+    }
+
+    .cv-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .cv-photo-fallback {
+      font-size: 34px;
+      font-weight: 800;
+      color: var(--accent-2);
+    }
+
+    .cv-body {
+      display: grid;
+      grid-template-columns: minmax(210px, 30%) 1fr;
+      gap: 0;
+      min-height: 930px;
+    }
+
+    .cv-paper.mode-minimal .cv-body,
+    .cv-paper.mode-top .cv-body,
+    .cv-paper.mode-banner .cv-body {
+      grid-template-columns: 1fr;
+    }
+
+    .cv-side {
+      background: var(--sidebar);
+      padding: 30px 24px;
+      border-right: 1px solid var(--divider-paper);
+    }
+
+    .cv-paper.mode-minimal .cv-side,
+    .cv-paper.mode-top .cv-side,
+    .cv-paper.mode-banner .cv-side {
+      border-right: 0;
+      border-bottom: 1px solid var(--divider-paper);
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+      padding: 22px 30px;
+    }
+
+    .cv-content {
+      padding: 30px 32px;
+    }
+
+    .cv-section {
+      margin-bottom: 24px;
+    }
+
+    .cv-section:last-child { margin-bottom: 0; }
+
+    .cv-section-title {
+      margin: 0 0 14px;
+      font-size: 13px;
+      color: var(--accent-2);
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      font-weight: 900;
+      position: relative;
+      padding-bottom: 10px;
+    }
+
+    .cv-section-title::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 54px;
+      height: 3px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    }
+
+    .cv-summary {
+      margin-bottom: 26px;
+      color: var(--muted-paper);
+      line-height: 1.75;
+      font-size: 15px;
+    }
+
+    .item {
+      margin-bottom: 20px;
+      position: relative;
+      padding-left: 18px;
+    }
+
+    .item:last-child { margin-bottom: 0; }
+
+    .item::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 9px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      box-shadow: 0 0 0 6px rgba(20, 87, 200, 0.08);
+    }
+
+    .item-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      align-items: baseline;
+      margin-bottom: 6px;
+    }
+
+    .item h4 {
+      margin: 0;
+      font-size: 18px;
+      letter-spacing: -0.02em;
+    }
+
+    .item .sub {
+      color: var(--accent-2);
+      font-weight: 700;
+      margin-top: 3px;
+      font-size: 14px;
+    }
+
+    .item .date {
+      color: var(--muted-paper);
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .item p {
+      margin: 8px 0 0;
+      color: var(--muted-paper);
+      line-height: 1.7;
+      font-size: 14px;
+    }
+
+    .pill-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .skill-pill,
+    .lang-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border-radius: 999px;
+      background: rgba(20, 87, 200, 0.08);
+      color: var(--accent-2);
+      border: 1px solid rgba(20, 87, 200, 0.12);
+      padding: 8px 10px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .lang-level {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.72);
+      font-size: 11px;
+      color: var(--muted-paper);
+      border: 1px solid rgba(20,30,48,0.08);
+      font-weight: 800;
+    }
+
+    .contact-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .contact-card {
+      border: 1px solid rgba(20, 30, 48, 0.07);
+      background: rgba(255,255,255,0.72);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+
+    .contact-card strong {
+      display: block;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted-paper);
+      margin-bottom: 4px;
+    }
+
+    .contact-card span {
+      font-size: 14px;
+      color: var(--paper-text, #152031);
+      line-height: 1.5;
+      word-break: break-word;
+    }
+
+    .cv-paper.mode-top .cv-header,
+    .cv-paper.mode-banner .cv-header {
+      background: linear-gradient(135deg, rgba(20,87,200,0.08), rgba(15,46,111,0.03));
+    }
+
+    .cv-paper.mode-top .cv-content,
+    .cv-paper.mode-banner .cv-content {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 26px;
+    }
+
+    .cv-paper.mode-top .cv-content .full,
+    .cv-paper.mode-banner .cv-content .full {
+      grid-column: 1 / -1;
+    }
+
+    .cv-paper.mode-banner .cv-header {
+      background: linear-gradient(115deg, var(--accent) 0%, var(--accent-2) 62%, #09152f 100%);
+      color: #fff;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cv-paper.mode-banner .cv-header::after {
+      content: "";
+      position: absolute;
+      inset: auto -50px -60px auto;
+      width: 240px;
+      height: 160px;
+      border-radius: 60px;
+      transform: rotate(-16deg);
+      background: rgba(255,255,255,0.12);
+    }
+
+    .cv-paper.mode-banner .cv-section-title,
+    .cv-paper.mode-eu .cv-section-title {
+      color: var(--accent-2);
+    }
+
+    .cv-paper.mode-creative .cv-header {
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 58%, #0c1e46 100%);
+      color: #fff;
+      clip-path: polygon(0 0, 100% 0, 100% 84%, 0 100%);
+      padding-bottom: 44px;
+    }
+
+    .cv-paper.mode-creative .cv-body {
+      margin-top: -18px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .cv-paper.mode-creative .cv-side {
+      background: linear-gradient(180deg, rgba(20,87,200,0.06), rgba(15,46,111,0.02));
+    }
+
+    .empty-note {
+      color: var(--muted-paper);
+      font-style: italic;
+      font-size: 14px;
+    }
+
+    .footer-note {
+      margin: 18px 0 30px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.7;
+      text-align: center;
+    }
+
+    .footer-note strong { color: var(--brand-2); }
+
+    .site-footer {
+      padding: 0 0 36px;
+    }
+
+    .site-footer .panel {
+      padding: 24px;
+      text-align: center;
+    }
+
+    .site-footer p {
+      margin: 10px auto 0;
+      max-width: 72ch;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .print-only { display: none; }
+
+    @media (max-width: 1220px) {
+      .template-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .workspace { grid-template-columns: 390px 1fr; }
+    }
+
+    @media (max-width: 1060px) {
+      .hero,
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+
+      .preview-shell {
+        position: static;
+      }
+
+      .editor-scroll,
+      .preview-scroll {
+        max-height: unset;
+      }
+
+      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 860px) {
+      .template-grid,
+      .grid-2,
+      .auth-grid,
+      .cv-paper.mode-top .cv-content,
+      .cv-paper.mode-banner .cv-content,
+      .cv-paper.mode-minimal .cv-side,
+      .cv-paper.mode-top .cv-side,
+      .cv-paper.mode-banner .cv-side {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-card,
+      .hero-preview,
+      .panel,
+      .preview-shell {
+        border-radius: 20px;
+      }
+
+      .hero-card { padding: 28px; }
+      .hero-points,
+      .stats { grid-template-columns: 1fr; }
+      .section-header { flex-direction: column; align-items: start; }
+      .template-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .cv-body { grid-template-columns: 1fr; }
+      .cv-side {
+        border-right: 0;
+        border-bottom: 1px solid var(--divider-paper);
+      }
+      .cv-header-inner {
+        flex-direction: column-reverse;
+        align-items: start;
+      }
+      .cv-photo {
+        width: 92px;
+        height: 92px;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .container { width: min(100% - 20px, 1400px); }
+      .navbar { padding: 16px 0; }
+      .nav-actions,
+      .hero-actions,
+      .utility-actions { grid-template-columns: 1fr; }
+      .template-grid { grid-template-columns: 1fr; }
+      .mini-layout { grid-template-columns: 82px 1fr; min-height: 250px; }
+      .preview-toolbar { padding-bottom: 10px; }
+      .preview-toolbar .nav-actions,
+      .utility-actions { display: grid; width: 100%; }
+      .preview-toolbar .nav-actions > button,
+      .utility-actions > button { width: 100%; }
+      .hero h1 { max-width: 12ch; }
+      .cv-header,
+      .cv-side,
+      .cv-content { padding-left: 18px; padding-right: 18px; }
+    }
+
+    @media print {
+      body {
+        background: #fff;
+      }
+
+      .top-ribbon,
+      .navbar,
+      .hero,
+      .stats,
+      .template-section,
+      .editor-panel,
+      .preview-toolbar,
+      .site-footer,
+      .footer-note,
+      .section-header,
+      .filters {
+        display: none !important;
+      }
+
+      .workspace,
+      .preview-shell,
+      .preview-scroll {
+        display: block;
+        margin: 0;
+        padding: 0;
+        max-height: none;
+        overflow: visible;
+        box-shadow: none;
+        border: 0;
+        background: transparent;
+      }
+
+      .container {
+        width: 100%;
+      }
+
+      .cv-paper {
+        width: 100%;
+        margin: 0;
+        border-radius: 0;
+        box-shadow: none;
+        border: 0;
+        min-height: auto;
+      }
+
+      .print-only {
+        display: block;
+        margin: 0 0 14px;
+        color: #44536d;
+        font-size: 12px;
+        text-align: right;
+      }
+    }
+  </style>
+</head>
+<body class="urdu-ui">
+  <div class="top-ribbon">
+    <span class="flag-badge" aria-hidden="true"></span>
+    <span>Original CV builder inspired by clean European public-service design. Official Europass logos/branding are not included.</span>
+  </div>
+
+  <div class="container">
+    <nav class="navbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">CV</div>
+        <div>
+          EuroCV Studio
+          <small>Europass-inspired CV maker with multi-style templates</small>
+        </div>
+      </div>
+      <div class="nav-actions">
+        <a class="ghost-btn" href="#templates">Browse templates</a>
+        <a class="primary-btn" href="#builder">Start building</a>
+      </div>
+    </nav>
+
+    <section class="hero">
+      <div class="hero-card">
+        <div class="eyebrow">EU-style layout system • fast editing • PDF ready</div>
+        <h1>Build professional CVs with a Europass-inspired experience.</h1>
+        <p>
+          This ready-made website lets users edit details, switch between many CV designs, preview changes live,
+          upload a profile photo, save drafts in the browser, and export the final CV as PDF using the print option.
+          It includes European-style templates, modern layouts, minimalist designs, and creative variations.
+        </p>
+        <div class="hero-actions">
+          <a class="primary-btn" href="#builder">Open builder</a>
+          <a class="ghost-btn" href="#templates">See all templates</a>
+        </div>
+        <div class="hero-points">
+          <div class="point">
+            <strong>Template system</strong>
+            <span>20 built-in templates with data-driven structure so you can add more designs anytime.</span>
+          </div>
+          <div class="point">
+            <strong>Live preview</strong>
+            <span>Name, summary, experience, education, skills, languages and photo update instantly.</span>
+          </div>
+          <div class="point">
+            <strong>Offline ready</strong>
+            <span>Pure HTML, CSS and JavaScript. No external libraries required for the preview.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-preview">
+        <div class="mini-window">
+          <div class="mini-dots"><span></span><span></span><span></span></div>
+          <div class="mini-layout">
+            <div class="mini-side">
+              <div class="mini-avatar"></div>
+              <div class="mini-line"></div>
+              <div class="mini-line"></div>
+              <div class="mini-pill"></div>
+              <div class="mini-pill"></div>
+              <div class="mini-pill"></div>
+            </div>
+            <div class="mini-main">
+              <div class="mini-header">
+                <div class="mini-title"></div>
+                <div class="mini-subtitle"></div>
+              </div>
+              <div class="mini-cards">
+                <div class="mini-card">
+                  <div class="mini-text"></div>
+                  <div class="mini-text"></div>
+                  <div class="mini-text"></div>
+                  <div class="mini-text"></div>
+                </div>
+                <div class="mini-card">
+                  <div class="mini-text"></div>
+                  <div class="mini-text"></div>
+                  <div class="mini-text"></div>
+                  <div class="mini-text"></div>
+                </div>
+                <div class="mini-card">
+                  <div class="mini-text"></div>
+                  <div class="mini-text"></div>
+                  <div class="mini-text"></div>
+                  <div class="mini-text"></div>
+                </div>
+                <div class="mini-card">
+                  <div class="mini-text"></div>
+                  <div class="mini-text"></div>
+                  <div class="mini-text"></div>
+                  <div class="mini-text"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="panel" style="padding:18px;">
+          <strong style="display:block; margin-bottom:8px; font-size:16px; letter-spacing:-0.02em;">What is included?</strong>
+          <p style="margin:0; font-size:14px; line-height:1.7; color:var(--muted);">
+            EU Standard, Modern Blue, Minimal Ash, Nordic Sidebar, Executive Slate, Creative Aurora,
+            Elegant Serif, Compact Recruiter, and many more template types inside one single-page app.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="stats">
+      <div class="stat-card">
+        <strong>20</strong>
+        <span>Built-in CV templates across European, modern, executive, creative and minimalist categories.</span>
+      </div>
+      <div class="stat-card">
+        <strong>Live</strong>
+        <span>Instant preview updates as the user edits personal details, experience and education blocks.</span>
+      </div>
+      <div class="stat-card">
+        <strong>PDF</strong>
+        <span>One-click print flow so the user can save the CV as PDF directly from the browser.</span>
+      </div>
+      <div class="stat-card">
+        <strong>Easy</strong>
+        <span>Template configs are stored in JavaScript, making future expansion simple and scalable.</span>
+      </div>
+    </section>
+
+    <section class="template-section" id="templates">
+      <div class="section-header">
+        <div>
+          <h2>Template gallery</h2>
+          <p>
+            Pick any style below. The first few options are European public-service inspired layouts similar in feel to a Europass workflow,
+            while the remaining cards cover modern, creative, compact, elegant and executive CV designs.
+          </p>
+        </div>
+      </div>
+      <div class="filters" id="filters"></div>
+      <div class="template-grid" id="templateGrid"></div>
+    </section>
+
+    <div class="section-header" id="builder">
+      <div>
+        <h2>CV builder workspace</h2>
+        <p>
+          Edit the fields on the left, choose a template, and watch the resume update on the right. You can add multiple experience
+          and education entries, upload a profile picture, save your draft in the browser, or print the CV as PDF.
+        </p>
+      </div>
+    </div>
+
+    <section class="workspace">
+      <aside class="panel editor-panel">
+        <h3>Editor panel</h3>
+        <p>Use these controls to create the CV content. This demo is ready to run as a static website.</p>
+        <div class="editor-scroll">
+          <div class="block">
+            <div class="section-title">Personal details</div>
+            <div class="form-group" style="margin-top:12px;">
+              <label for="fullName">Full name</label>
+              <input id="fullName" type="text" placeholder="Alex Morgan" />
+            </div>
+            <div class="form-group">
+              <label for="jobTitle">Professional title</label>
+              <input id="jobTitle" type="text" placeholder="Product Designer" />
+            </div>
+            <div class="grid-2">
+              <div class="form-group">
+                <label for="email">Email</label>
+                <input id="email" type="email" placeholder="alex@example.com" />
+              </div>
+              <div class="form-group">
+                <label for="phone">Phone</label>
+                <input id="phone" type="text" placeholder="+92 300 1234567" />
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="form-group">
+                <label for="city">City / Country</label>
+                <input id="city" type="text" placeholder="Rawalpindi, Pakistan" />
+              </div>
+              <div class="form-group">
+                <label for="website">Website / Portfolio</label>
+                <input id="website" type="text" placeholder="portfolio.example.com" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="linkedin">LinkedIn / Profile link</label>
+              <input id="linkedin" type="text" placeholder="linkedin.com/in/alexmorgan" />
+            </div>
+            <div class="form-group">
+              <label for="summary">Professional summary</label>
+              <textarea id="summary" placeholder="Write a short, focused summary about your profile, achievements and career goals."></textarea>
+              <div class="mini-actions">
+                <button class="soft-btn" id="aiSummaryBtn" type="button">AI Generate Summary</button>
+                <button class="ghost-btn" id="aiImproveSummaryBtn" type="button">AI Improve Summary</button>
+              </div>
+              <div id="aiSummaryStatus" class="ai-status"></div>
+            </div>
+            <div class="form-group">
+              <label for="photoInput">Profile photo</label>
+              <input id="photoInput" type="file" accept="image/*" />
+              <small class="hint">Optional. The image is loaded locally in the browser and shown in the preview.</small>
+            </div>
+            <label class="toggle"><input id="showPhoto" type="checkbox" checked /> Show photo in CV</label>
+          </div>
+
+          <div class="block">
+            <div class="block-head">
+              <strong>Experience</strong>
+              <button class="soft-btn" id="addExperienceBtn" type="button">+ Add</button>
+            </div>
+            <div id="experienceList"></div>
+          </div>
+
+          <div class="block">
+            <div class="block-head">
+              <strong>Education</strong>
+              <button class="soft-btn" id="addEducationBtn" type="button">+ Add</button>
+            </div>
+            <div id="educationList"></div>
+          </div>
+
+          <div class="block">
+            <div class="section-title">Skills & languages</div>
+            <div class="form-group" style="margin-top:12px;">
+              <label for="skills">Skills (comma separated)</label>
+              <textarea id="skills" placeholder="UI Design, Figma, HTML, CSS, Team Leadership"></textarea>
+              <div class="mini-actions">
+                <button class="soft-btn" id="aiSkillsBtn" type="button">AI Suggest Skills</button>
+                <button class="ghost-btn" id="aiImproveSkillsBtn" type="button">AI Improve Skills</button>
+              </div>
+              <div id="aiSkillsStatus" class="ai-status"></div>
+            </div>
+            <div class="form-group">
+              <label for="languages">Languages (format: English - Fluent, Urdu - Native)</label>
+              <textarea id="languages" placeholder="English - Fluent, Urdu - Native, German - Basic"></textarea>
+            </div>
+            <div class="form-group">
+              <label for="certifications">Certifications / achievements (comma separated)</label>
+              <textarea id="certifications" placeholder="Google UX Certificate, Best Employee 2025"></textarea>
+            </div>
+          </div>
+
+          <div class="block">
+            <div class="block-head">
+              <strong>Cover letter AI writer</strong>
+            </div>
+            <div class="grid-2">
+              <div class="form-group">
+                <label for="targetJobTitle">Target job title</label>
+                <input id="targetJobTitle" type="text" placeholder="Product Designer" />
+              </div>
+              <div class="form-group">
+                <label for="targetCompany">Target company</label>
+                <input id="targetCompany" type="text" placeholder="Acme Technologies" />
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="form-group">
+                <label for="hiringManager">Hiring manager</label>
+                <input id="hiringManager" type="text" placeholder="Hiring Manager" />
+              </div>
+              <div class="form-group">
+                <label for="coverLetterTone">Cover letter tone</label>
+                <select id="coverLetterTone">
+                  <option value="professional">Professional</option>
+                  <option value="confident">Confident</option>
+                  <option value="friendly">Friendly</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="jobDescription">Job description / requirements</label>
+              <textarea id="jobDescription" placeholder="Paste the job description, responsibilities, requirements or keywords here."></textarea>
+            </div>
+            <div class="form-group">
+              <label for="coverLetter">Cover letter</label>
+              <textarea id="coverLetter" placeholder="Your AI-generated or manually written cover letter will appear here." style="min-height:220px;"></textarea>
+              <div class="mini-actions">
+                <button class="soft-btn" id="aiCoverLetterBtn" type="button">AI Generate Cover Letter</button>
+                <button class="ghost-btn" id="aiImproveCoverLetterBtn" type="button">AI Improve Cover Letter</button>
+                <button class="ghost-btn" id="copyCoverLetterBtn" type="button">Copy Letter</button>
+                <button class="ghost-btn" id="downloadCoverLetterBtn" type="button">Download .txt</button>
+              </div>
+              <div id="aiCoverLetterStatus" class="ai-status"></div>
+            </div>
+          </div>
+
+          <div class="block">
+            <div class="section-title">Design settings</div>
+            <div class="grid-2" style="margin-top:12px;">
+              <div class="form-group">
+                <label for="templateSelect">Active template</label>
+                <select id="templateSelect"></select>
+              </div>
+              <div class="form-group">
+                <label for="accentColor">Accent color</label>
+                <input id="accentColor" type="color" value="#1457c8" />
+              </div>
+            </div>
+            <small class="hint">Pick any built-in template, then optionally override its main accent color.</small>
+          </div>
+
+          <div class="block">
+            <div class="section-title">AI experience helper</div>
+            <div class="grid-2" style="margin-top:12px;">
+              <div class="form-group">
+                <label for="aiProvider">AI provider</label>
+                <select id="aiProvider">
+                  <option value="puter-free">Puter Free (no key)</option>
+                  <option value="backend-secure">Secure Backend API</option>
+                  <option value="openrouter">OpenRouter (BYO key)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="aiLanguage">Output language</label>
+                <select id="aiLanguage">
+                  <option value="English">English</option>
+                  <option value="Urdu">Urdu</option>
+                  <option value="Roman Urdu">Roman Urdu</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="form-group">
+                <label for="aiModel">Model name</label>
+                <input id="aiModel" type="text" placeholder="gemini-3.5-flash" />
+              </div>
+              <div class="form-group">
+                <label for="aiTone">Writing style</label>
+                <select id="aiTone">
+                  <option value="achievement-focused">Achievement focused</option>
+                  <option value="professional">Professional</option>
+                  <option value="concise">Concise</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="aiApiKey">Optional API key</label>
+              <input id="aiApiKey" type="password" placeholder="Only needed if you switch to OpenRouter" autocomplete="off" />
+            </div>
+            <div class="utility-actions" style="margin-top:12px;">
+              <button class="ghost-btn" id="saveAiSettingsBtn" type="button">Save AI settings</button>
+              <button class="danger-btn" id="clearAiSettingsBtn" type="button">Clear AI key</button>
+            </div>
+            <div id="aiGlobalStatus" class="ai-status">Free AI mode is selected. Just click AI Suggest Description inside any experience entry.</div>
+            <div class="ai-note">
+              Default mode uses Puter.js so AI suggestions can work in a normal browser without you pasting your own key. For permanent production use, switch to Secure Backend API after starting the included backend server. You can also switch to OpenRouter later if you want to bring your own key. In the Arena preview iframe, live internet calls may still be blocked, so full AI testing works best after opening the file in a regular browser.
+            </div>
+          </div>
+
+          <div class="block">
+            <div class="section-title">Quick actions</div>
+            <div class="utility-actions" style="margin-top:12px;">
+              <button class="soft-btn" id="sampleBtn" type="button">Load sample data</button>
+              <button class="ghost-btn" id="saveBtn" type="button">Save draft</button>
+              <button class="ghost-btn" id="loadBtn" type="button">Load draft</button>
+              <button class="danger-btn" id="resetBtn" type="button">Reset form</button>
+            </div>
+            <small class="hint">Save/load uses your browser local storage, so the demo works offline too.</small>
+          </div>
+
+          <div class="block">
+            <div class="section-title">Account, cloud save & admin</div>
+            <div class="auth-grid" style="margin-top:12px;">
+              <div class="form-group">
+                <label for="authName">Full name</label>
+                <input id="authName" type="text" placeholder="Your full name" />
+              </div>
+              <div class="form-group">
+                <label for="authEmail">Email</label>
+                <input id="authEmail" type="email" placeholder="you@example.com" />
+              </div>
+            </div>
+            <div class="auth-grid">
+              <div class="form-group">
+                <label for="authPassword">Password</label>
+                <input id="authPassword" type="password" placeholder="Minimum 6 characters" />
+              </div>
+              <div class="form-group">
+                <label for="cloudResumeTitle">Cloud CV title</label>
+                <input id="cloudResumeTitle" type="text" placeholder="My CV - Product Designer" />
+              </div>
+            </div>
+            <div class="utility-actions" style="margin-top:12px;">
+              <button class="soft-btn" id="signupBtn" type="button">Sign up</button>
+              <button class="ghost-btn" id="loginBtn" type="button">Login</button>
+              <button class="danger-btn" id="logoutBtn" type="button">Logout</button>
+              <button class="ghost-btn" id="saveCloudBtn" type="button">Save to cloud</button>
+            </div>
+            <div class="utility-actions" style="margin-top:10px;">
+              <button class="ghost-btn" id="refreshCloudBtn" type="button">Refresh cloud CVs</button>
+              <button class="ghost-btn" id="refreshAdminBtn" type="button">Refresh admin panel</button>
+              <button class="ghost-btn" id="exportDocxBtn" type="button">Download CV DOCX</button>
+              <button class="ghost-btn" id="exportCoverDocxBtn" type="button">Download Cover Letter DOCX</button>
+            </div>
+            <div id="authStatus" class="ai-status">Create an account or login to save CVs in the backend database.</div>
+            <div class="ai-note">
+              First registered user becomes admin automatically in this demo backend. Admin can view users and saved CVs from the built-in panel below.
+            </div>
+            <div style="margin-top:14px;">
+              <strong style="display:block; margin-bottom:10px;">My cloud CVs</strong>
+              <div id="cloudResumeList"></div>
+            </div>
+            <div id="adminPanel" class="hidden" style="margin-top:18px;">
+              <strong style="display:block; margin-bottom:10px;">Admin panel</strong>
+              <div id="adminSummary" class="ai-note">Admin stats will appear here.</div>
+              <div style="margin-top:12px;">
+                <strong style="display:block; margin-bottom:8px;">Users</strong>
+                <div id="adminUsersList"></div>
+              </div>
+              <div style="margin-top:12px;">
+                <strong style="display:block; margin-bottom:8px;">Saved CVs</strong>
+                <div id="adminResumesList"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <section class="preview-shell">
+        <div class="preview-toolbar">
+          <div class="preview-meta">
+            <strong>Live CV preview</strong>
+            <span id="activeTemplateLabel">Selected template: EU Standard</span>
+          </div>
+          <div class="nav-actions">
+            <button class="ghost-btn" id="exportPdfBtn" type="button">Export CV PDF</button>
+            <button class="ghost-btn" id="exportCoverPdfBtn" type="button">Export Cover PDF</button>
+            <button class="ghost-btn" id="printBtn" type="button">Print current view</button>
+            <button class="primary-btn" id="sampleSecondaryBtn" type="button">Use sample profile</button>
+          </div>
+        </div>
+        <div class="preview-scroll">
+          <div class="print-only">Generated with EuroCV Studio</div>
+          <div id="cvPreview"></div>
+          <div class="cover-letter-shell">
+            <div class="preview-meta" style="margin-bottom:14px;">
+              <strong>Cover letter preview</strong>
+              <span>AI-written letter appears here and updates live.</span>
+            </div>
+            <div id="coverLetterPreview" class="cover-letter-paper"></div>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <p class="footer-note">
+      <strong>Note:</strong> This is an original demo website inspired by Europass-style clarity and European UI patterns.
+      If you own rights to a specific brand name, logo or official assets, I can also help you customize this project further.
+    </p>
+
+    <footer class="site-footer">
+      <div class="panel">
+        <h3 style="margin:0;">Ready for next step</h3>
+        <p>
+          If you want, this static version can be upgraded into a full app with user login, drag-and-drop sections,
+          backend storage, multilingual content, AI summary generation, and real PDF file export.
+        </p>
+      </div>
+    </footer>
+  </div>
+
+  <script src="https://js.puter.com/v2/"></script>
+  <script>
+    const templates = [
+      {
+        id: 'eu-standard',
+        name: 'EU Standard',
+        category: 'European',
+        description: 'Clean public-service style with a blue official header and balanced two-column structure.',
+        mode: 'eu',
+        font: 'default',
+        accent: '#1457c8',
+        accent2: '#0f2e6f',
+        sidebar: '#f3f7fc',
+        paper: '#ffffff',
+        text: '#152031',
+        tag: 'Europass-inspired'
+      },
+      {
+        id: 'eu-minimal',
+        name: 'EU Minimal',
+        category: 'European',
+        description: 'A lighter European layout with simplified header and more white space.',
+        mode: 'top',
+        font: 'default',
+        accent: '#2154c7',
+        accent2: '#10316d',
+        sidebar: '#eef4ff',
+        paper: '#ffffff',
+        text: '#152031',
+        tag: 'EU style'
+      },
+      {
+        id: 'euro-executive',
+        name: 'EU Executive',
+        category: 'European',
+        description: 'Professional high-contrast layout suitable for managerial and consultant profiles.',
+        mode: 'banner',
+        font: 'default',
+        accent: '#173f90',
+        accent2: '#081d4d',
+        sidebar: '#f5f8ff',
+        paper: '#ffffff',
+        text: '#142033',
+        tag: 'Formal'
+      },
+      {
+        id: 'modern-blue',
+        name: 'Modern Blue',
+        category: 'Modern',
+        description: 'Fresh modern CV with strong color accents and clean blocks.',
+        mode: 'sidebar',
+        font: 'default',
+        accent: '#2979ff',
+        accent2: '#0c4fc7',
+        sidebar: '#f1f6ff',
+        paper: '#ffffff',
+        text: '#142033',
+        tag: 'Modern'
+      },
+      {
+        id: 'nordic-sidebar',
+        name: 'Nordic Sidebar',
+        category: 'Modern',
+        description: 'Calm Scandinavian-inspired palette with airy spacing.',
+        mode: 'sidebar',
+        font: 'rounded',
+        accent: '#1d7a72',
+        accent2: '#16594f',
+        sidebar: '#eef7f6',
+        paper: '#ffffff',
+        text: '#14222a',
+        tag: 'Minimal modern'
+      },
+      {
+        id: 'minimal-ash',
+        name: 'Minimal Ash',
+        category: 'Minimal',
+        description: 'Subtle, recruiter-friendly single-column resume with soft grey tones.',
+        mode: 'minimal',
+        font: 'default',
+        accent: '#4b5563',
+        accent2: '#111827',
+        sidebar: '#f8fafc',
+        paper: '#ffffff',
+        text: '#1f2937',
+        tag: 'Minimal'
+      },
+      {
+        id: 'slate-pro',
+        name: 'Slate Pro',
+        category: 'Executive',
+        description: 'Strong executive look with dark slate highlights and neat typography.',
+        mode: 'sidebar',
+        font: 'default',
+        accent: '#334155',
+        accent2: '#0f172a',
+        sidebar: '#f1f5f9',
+        paper: '#ffffff',
+        text: '#111827',
+        tag: 'Executive'
+      },
+      {
+        id: 'aurora-creative',
+        name: 'Aurora Creative',
+        category: 'Creative',
+        description: 'Bold creative layout with banner header for designers and marketers.',
+        mode: 'creative',
+        font: 'rounded',
+        accent: '#7c3aed',
+        accent2: '#312e81',
+        sidebar: '#f5f2ff',
+        paper: '#ffffff',
+        text: '#1f1642',
+        tag: 'Creative'
+      },
+      {
+        id: 'rose-portfolio',
+        name: 'Rose Portfolio',
+        category: 'Creative',
+        description: 'Elegant portfolio-style CV for fashion, branding and visual roles.',
+        mode: 'creative',
+        font: 'serif',
+        accent: '#c2416c',
+        accent2: '#7c2d4d',
+        sidebar: '#fff3f7',
+        paper: '#fffdfd',
+        text: '#3f1830',
+        tag: 'Elegant creative'
+      },
+      {
+        id: 'forest-care',
+        name: 'Forest Care',
+        category: 'Modern',
+        description: 'Warm healthcare and non-profit friendly template with organic tones.',
+        mode: 'top',
+        font: 'default',
+        accent: '#15803d',
+        accent2: '#14532d',
+        sidebar: '#f0fdf4',
+        paper: '#ffffff',
+        text: '#12271a',
+        tag: 'Warm'
+      },
+      {
+        id: 'amber-business',
+        name: 'Amber Business',
+        category: 'Executive',
+        description: 'Golden accents and premium feel for sales, finance and operations resumes.',
+        mode: 'banner',
+        font: 'default',
+        accent: '#d97706',
+        accent2: '#7c2d12',
+        sidebar: '#fff8ef',
+        paper: '#fffdf9',
+        text: '#322113',
+        tag: 'Premium'
+      },
+      {
+        id: 'graphite-compact',
+        name: 'Graphite Compact',
+        category: 'Compact',
+        description: 'Dense but readable CV layout tailored for recruiters and quick review.',
+        mode: 'sidebar',
+        font: 'default',
+        accent: '#52525b',
+        accent2: '#18181b',
+        sidebar: '#f4f4f5',
+        paper: '#ffffff',
+        text: '#1e1e24',
+        tag: 'Compact'
+      },
+      {
+        id: 'navy-classic',
+        name: 'Navy Classic',
+        category: 'Classic',
+        description: 'Traditional professional CV with timeless proportions and dark blue structure.',
+        mode: 'eu',
+        font: 'serif',
+        accent: '#1e3a8a',
+        accent2: '#172554',
+        sidebar: '#f5f7ff',
+        paper: '#ffffff',
+        text: '#18233f',
+        tag: 'Classic'
+      },
+      {
+        id: 'ivory-seriff',
+        name: 'Ivory Serif',
+        category: 'Classic',
+        description: 'Refined serif layout suited for academia, research and editorial roles.',
+        mode: 'minimal',
+        font: 'serif',
+        accent: '#7c5c3b',
+        accent2: '#433224',
+        sidebar: '#fdfaf5',
+        paper: '#fffdfa',
+        text: '#33261c',
+        tag: 'Academic'
+      },
+      {
+        id: 'teal-split',
+        name: 'Teal Split',
+        category: 'Modern',
+        description: 'Two-column modern design with strong separation and crisp section hierarchy.',
+        mode: 'sidebar',
+        font: 'default',
+        accent: '#0f766e',
+        accent2: '#134e4a',
+        sidebar: '#effcfa',
+        paper: '#ffffff',
+        text: '#132b2a',
+        tag: 'Split layout'
+      },
+      {
+        id: 'ruby-focus',
+        name: 'Ruby Focus',
+        category: 'Creative',
+        description: 'Attention-grabbing design for social media, content and brand roles.',
+        mode: 'top',
+        font: 'rounded',
+        accent: '#e11d48',
+        accent2: '#881337',
+        sidebar: '#fff1f5',
+        paper: '#ffffff',
+        text: '#3a1122',
+        tag: 'Bold'
+      },
+      {
+        id: 'obsidian-board',
+        name: 'Obsidian Board',
+        category: 'Executive',
+        description: 'Sharp black-and-white executive profile built for directors and founders.',
+        mode: 'banner',
+        font: 'default',
+        accent: '#1f2937',
+        accent2: '#000000',
+        sidebar: '#f8fafc',
+        paper: '#ffffff',
+        text: '#0f172a',
+        tag: 'Leadership'
+      },
+      {
+        id: 'skyline-tech',
+        name: 'Skyline Tech',
+        category: 'Modern',
+        description: 'Tech-forward resume with electric blue detail and polished spacing.',
+        mode: 'creative',
+        font: 'default',
+        accent: '#2563eb',
+        accent2: '#1e40af',
+        sidebar: '#eff6ff',
+        paper: '#ffffff',
+        text: '#162443',
+        tag: 'Tech'
+      },
+      {
+        id: 'olive-consult',
+        name: 'Olive Consult',
+        category: 'Classic',
+        description: 'Subdued upscale design for consultants, policy experts and analysts.',
+        mode: 'top',
+        font: 'serif',
+        accent: '#4d7c0f',
+        accent2: '#365314',
+        sidebar: '#f7fee7',
+        paper: '#ffffff',
+        text: '#253214',
+        tag: 'Consulting'
+      },
+      {
+        id: 'lavender-lite',
+        name: 'Lavender Lite',
+        category: 'Minimal',
+        description: 'Gentle modern-minimal resume with soft purple detail and simple blocks.',
+        mode: 'minimal',
+        font: 'rounded',
+        accent: '#8b5cf6',
+        accent2: '#5b21b6',
+        sidebar: '#f5f3ff',
+        paper: '#ffffff',
+        text: '#24193e',
+        tag: 'Soft minimal'
+      }
+    ];
+
+    const categories = ['All', ...new Set(templates.map(template => template.category))];
+
+    const defaultState = () => ({
+      templateId: 'eu-standard',
+      accentColor: '#1457c8',
+      showPhoto: true,
+      photo: '',
+      fullName: 'Alex Morgan',
+      jobTitle: 'Product Designer',
+      email: 'alex.morgan@example.com',
+      phone: '+92 300 1234567',
+      city: 'Rawalpindi, Pakistan',
+      website: 'alexmorgan.design',
+      linkedin: 'linkedin.com/in/alexmorgan',
+      summary: 'Product designer with 6+ years of experience creating user-centred digital experiences across SaaS, fintech and public-service platforms. Skilled in research, wireframing, prototyping, design systems and cross-functional collaboration. Passionate about making complex services simple, accessible and measurable.',
+      skills: 'Product Design, UX Research, Figma, Design Systems, Prototyping, Accessibility, HTML, CSS, Stakeholder Management',
+      languages: 'English - Fluent, Urdu - Native, German - Basic',
+      certifications: 'Google UX Design Certificate, Best Design System Contributor 2025, Speaker at Product Design Meetup',
+      targetJobTitle: 'Senior Product Designer',
+      targetCompany: 'Acme Technologies',
+      hiringManager: 'Hiring Manager',
+      coverLetterTone: 'professional',
+      jobDescription: 'Looking for a product designer who can lead user research, create scalable design systems, collaborate with engineers, and improve product usability across web applications.',
+      coverLetter: '',
+      experience: [
+        {
+          role: 'Senior Product Designer',
+          company: 'Northlane Digital',
+          location: 'Islamabad',
+          date: '2023 - Present',
+          details: 'Led end-to-end design for a B2B workflow platform, redesigned critical dashboards, improved task completion rates, and partnered with product managers and engineers to ship new features faster.'
+        },
+        {
+          role: 'UX/UI Designer',
+          company: 'PixelCraft Studio',
+          location: 'Lahore',
+          date: '2020 - 2023',
+          details: 'Created design systems, responsive landing pages and product interfaces for clients in healthcare, e-commerce and logistics. Conducted usability studies and translated findings into improved flows.'
+        }
+      ],
+      education: [
+        {
+          degree: 'BS Computer Science',
+          school: 'COMSATS University',
+          location: 'Islamabad',
+          date: '2016 - 2020',
+          details: 'Focused on human-computer interaction, software engineering and front-end development. Final year project centred on accessible interface design.'
+        }
+      ]
+    });
+
+    const AI_SETTINGS_KEY = 'eurocv-studio-ai-settings';
+
+    function defaultAiSettings() {
+      return {
+        provider: 'puter-free',
+        model: 'gemini-3.5-flash',
+        language: 'English',
+        tone: 'achievement-focused',
+        apiKey: ''
+      };
+    }
+
+    let state = defaultState();
+    let activeCategory = 'All';
+    let aiSettings = loadAiSettingsFromStorage();
+    let currentUser = null;
+    let cloudResumes = [];
+    let adminData = { users: [], resumes: [], totalUsers: 0, totalResumes: 0 };
+
+    const els = {
+      filters: document.getElementById('filters'),
+      templateGrid: document.getElementById('templateGrid'),
+      templateSelect: document.getElementById('templateSelect'),
+      activeTemplateLabel: document.getElementById('activeTemplateLabel'),
+      cvPreview: document.getElementById('cvPreview'),
+      fullName: document.getElementById('fullName'),
+      jobTitle: document.getElementById('jobTitle'),
+      email: document.getElementById('email'),
+      phone: document.getElementById('phone'),
+      city: document.getElementById('city'),
+      website: document.getElementById('website'),
+      linkedin: document.getElementById('linkedin'),
+      summary: document.getElementById('summary'),
+      photoInput: document.getElementById('photoInput'),
+      showPhoto: document.getElementById('showPhoto'),
+      skills: document.getElementById('skills'),
+      languages: document.getElementById('languages'),
+      certifications: document.getElementById('certifications'),
+      targetJobTitle: document.getElementById('targetJobTitle'),
+      targetCompany: document.getElementById('targetCompany'),
+      hiringManager: document.getElementById('hiringManager'),
+      coverLetterTone: document.getElementById('coverLetterTone'),
+      jobDescription: document.getElementById('jobDescription'),
+      coverLetter: document.getElementById('coverLetter'),
+      accentColor: document.getElementById('accentColor'),
+      experienceList: document.getElementById('experienceList'),
+      educationList: document.getElementById('educationList'),
+      addExperienceBtn: document.getElementById('addExperienceBtn'),
+      addEducationBtn: document.getElementById('addEducationBtn'),
+      sampleBtn: document.getElementById('sampleBtn'),
+      sampleSecondaryBtn: document.getElementById('sampleSecondaryBtn'),
+      saveBtn: document.getElementById('saveBtn'),
+      loadBtn: document.getElementById('loadBtn'),
+      resetBtn: document.getElementById('resetBtn'),
+      printBtn: document.getElementById('printBtn'),
+      exportPdfBtn: document.getElementById('exportPdfBtn'),
+      exportCoverPdfBtn: document.getElementById('exportCoverPdfBtn'),
+      authName: document.getElementById('authName'),
+      authEmail: document.getElementById('authEmail'),
+      authPassword: document.getElementById('authPassword'),
+      cloudResumeTitle: document.getElementById('cloudResumeTitle'),
+      signupBtn: document.getElementById('signupBtn'),
+      loginBtn: document.getElementById('loginBtn'),
+      logoutBtn: document.getElementById('logoutBtn'),
+      saveCloudBtn: document.getElementById('saveCloudBtn'),
+      refreshCloudBtn: document.getElementById('refreshCloudBtn'),
+      refreshAdminBtn: document.getElementById('refreshAdminBtn'),
+      exportDocxBtn: document.getElementById('exportDocxBtn'),
+      exportCoverDocxBtn: document.getElementById('exportCoverDocxBtn'),
+      authStatus: document.getElementById('authStatus'),
+      cloudResumeList: document.getElementById('cloudResumeList'),
+      adminPanel: document.getElementById('adminPanel'),
+      adminSummary: document.getElementById('adminSummary'),
+      adminUsersList: document.getElementById('adminUsersList'),
+      adminResumesList: document.getElementById('adminResumesList'),
+      aiProvider: document.getElementById('aiProvider'),
+      aiLanguage: document.getElementById('aiLanguage'),
+      aiModel: document.getElementById('aiModel'),
+      aiTone: document.getElementById('aiTone'),
+      aiApiKey: document.getElementById('aiApiKey'),
+      saveAiSettingsBtn: document.getElementById('saveAiSettingsBtn'),
+      clearAiSettingsBtn: document.getElementById('clearAiSettingsBtn'),
+      aiGlobalStatus: document.getElementById('aiGlobalStatus'),
+      aiSummaryBtn: document.getElementById('aiSummaryBtn'),
+      aiImproveSummaryBtn: document.getElementById('aiImproveSummaryBtn'),
+      aiSummaryStatus: document.getElementById('aiSummaryStatus'),
+      aiSkillsBtn: document.getElementById('aiSkillsBtn'),
+      aiImproveSkillsBtn: document.getElementById('aiImproveSkillsBtn'),
+      aiSkillsStatus: document.getElementById('aiSkillsStatus'),
+      aiCoverLetterBtn: document.getElementById('aiCoverLetterBtn'),
+      aiImproveCoverLetterBtn: document.getElementById('aiImproveCoverLetterBtn'),
+      aiCoverLetterStatus: document.getElementById('aiCoverLetterStatus'),
+      copyCoverLetterBtn: document.getElementById('copyCoverLetterBtn'),
+      downloadCoverLetterBtn: document.getElementById('downloadCoverLetterBtn'),
+      coverLetterPreview: document.getElementById('coverLetterPreview')
+    };
+
+    function escapeHtml(value = '') {
+      return String(value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function splitCommaText(value) {
+      return value
+        .split(',')
+        .map(item => item.trim())
+        .filter(Boolean);
+    }
+
+    function splitLanguageEntry(entry) {
+      const [name, level] = entry.split('-').map(part => part.trim());
+      return { name: name || entry.trim(), level: level || '' };
+    }
+
+    function getTemplateById(id) {
+      return templates.find(template => template.id === id) || templates[0];
+    }
+
+    function lighten(hex, amount = 0.2) {
+      const clean = hex.replace('#', '');
+      const num = parseInt(clean, 16);
+      let r = (num >> 16) & 255;
+      let g = (num >> 8) & 255;
+      let b = num & 255;
+      r = Math.min(255, Math.round(r + (255 - r) * amount));
+      g = Math.min(255, Math.round(g + (255 - g) * amount));
+      b = Math.min(255, Math.round(b + (255 - b) * amount));
+      return `rgb(${r}, ${g}, ${b})`;
+    }
+
+    function darken(hex, amount = 0.25) {
+      const clean = hex.replace('#', '');
+      const num = parseInt(clean, 16);
+      let r = (num >> 16) & 255;
+      let g = (num >> 8) & 255;
+      let b = num & 255;
+      r = Math.max(0, Math.round(r * (1 - amount)));
+      g = Math.max(0, Math.round(g * (1 - amount)));
+      b = Math.max(0, Math.round(b * (1 - amount)));
+      return `rgb(${r}, ${g}, ${b})`;
+    }
+
+    function loadAiSettingsFromStorage() {
+      try {
+        const raw = localStorage.getItem(AI_SETTINGS_KEY);
+        if (!raw) return defaultAiSettings();
+        return { ...defaultAiSettings(), ...JSON.parse(raw) };
+      } catch (error) {
+        return defaultAiSettings();
+      }
+    }
+
+    function getAiSettingsFromInputs() {
+      return {
+        provider: els.aiProvider?.value || 'puter-free',
+        model: (els.aiModel?.value || defaultAiSettings().model).trim(),
+        language: els.aiLanguage?.value || 'English',
+        tone: els.aiTone?.value || 'achievement-focused',
+        apiKey: (els.aiApiKey?.value || '').trim()
+      };
+    }
+
+    function updateAiUiByProvider() {
+      const provider = els.aiProvider?.value || 'puter-free';
+      const needsKey = provider === 'openrouter';
+      if (els.aiApiKey) {
+        els.aiApiKey.disabled = !needsKey;
+        els.aiApiKey.placeholder = needsKey
+          ? 'Paste your OpenRouter API key'
+          : 'Not required in Puter Free mode';
+        els.aiApiKey.style.opacity = needsKey ? '1' : '0.72';
+      }
+      if (els.clearAiSettingsBtn) {
+        els.clearAiSettingsBtn.disabled = !needsKey && !(els.aiApiKey?.value || '').trim();
+        els.clearAiSettingsBtn.style.opacity = els.clearAiSettingsBtn.disabled ? '0.72' : '1';
+      }
+    }
+
+    function syncAiInputs() {
+      aiSettings = { ...defaultAiSettings(), ...aiSettings };
+      if (els.aiProvider) els.aiProvider.value = aiSettings.provider;
+      if (els.aiModel) els.aiModel.value = aiSettings.model;
+      if (els.aiLanguage) els.aiLanguage.value = aiSettings.language;
+      if (els.aiTone) els.aiTone.value = aiSettings.tone;
+      if (els.aiApiKey) els.aiApiKey.value = aiSettings.apiKey;
+      updateAiUiByProvider();
+    }
+
+    function setStatusElement(element, message, type = '') {
+      if (!element) return;
+      element.textContent = message;
+      element.className = `ai-status${type ? ` ${type}` : ''}`;
+    }
+
+    function setGlobalAiStatus(message, type = '') {
+      setStatusElement(els.aiGlobalStatus, message, type);
+    }
+
+    function setExperienceAiStatus(index, message, type = '') {
+      const element = els.experienceList.querySelector(`[data-exp-ai-status="${index}"]`);
+      setStatusElement(element, message, type);
+    }
+
+    function saveAiSettingsToStorage(silent = false) {
+      aiSettings = getAiSettingsFromInputs();
+      localStorage.setItem(AI_SETTINGS_KEY, JSON.stringify(aiSettings));
+      updateAiUiByProvider();
+      const message = aiSettings.provider === 'puter-free'
+        ? 'Free AI mode saved. You can now generate experience descriptions without adding a key.'
+        : aiSettings.provider === 'backend-secure'
+          ? 'Secure backend mode saved. Make sure your backend server is running, then use the AI tools.'
+          : 'AI settings saved in this browser. You can now generate experience descriptions.';
+      setGlobalAiStatus(message, 'success');
+      if (!silent) alert(message);
+    }
+
+    function clearAiSettings() {
+      aiSettings = { ...getAiSettingsFromInputs(), apiKey: '' };
+      localStorage.setItem(AI_SETTINGS_KEY, JSON.stringify(aiSettings));
+      syncAiInputs();
+      setGlobalAiStatus('Saved AI key cleared from this browser.', 'success');
+    }
+
+    function getAiTextContent(content) {
+      if (typeof content === 'string') return content;
+      if (Array.isArray(content)) {
+        return content.map(part => typeof part === 'string' ? part : (part?.text || '')).join(' ');
+      }
+      return String(content || '');
+    }
+
+    function sanitizeAiOutput(content) {
+      let cleaned = getAiTextContent(content).trim();
+      cleaned = cleaned.replace(/^```(?:json|text)?/i, '').replace(/```$/i, '').trim();
+
+      if (cleaned.startsWith('{')) {
+        try {
+          const parsed = JSON.parse(cleaned);
+          if (parsed.description) cleaned = String(parsed.description);
+        } catch (error) {
+          // fall back to raw text
+        }
+      }
+
+      return cleaned
+        .replace(/^\s*[•\-*]\s*/gm, '')
+        .replace(/^\s*description\s*:\s*/i, '')
+        .replace(/\s*\n+\s*/g, ' ')
+        .replace(/^"|"$/g, '')
+        .replace(/\s{2,}/g, ' ')
+        .trim();
+    }
+
+    function sanitizeAiLongText(content) {
+      let cleaned = getAiTextContent(content).trim();
+      cleaned = cleaned.replace(/^```(?:json|text)?/i, '').replace(/```$/i, '').trim();
+      return cleaned
+        .replace(/^"|"$/g, '')
+        .replace(/\r/g, '')
+        .replace(/\n{3,}/g, '\n\n')
+        .trim();
+    }
+
+    function sanitizeSkillsOutput(content) {
+      const cleaned = sanitizeAiOutput(content)
+        .replace(/\s*[,;]\s*/g, ', ')
+        .replace(/\s*\|\s*/g, ', ')
+        .replace(/\s*\/\s*/g, ', ')
+        .replace(/\s{2,}/g, ' ');
+
+      const parts = cleaned
+        .split(/,|\n/)
+        .map(item => item.trim())
+        .filter(Boolean);
+
+      return [...new Set(parts)].join(', ');
+    }
+
+    function setExperienceButtonsLoading(index, loading) {
+      els.experienceList.querySelectorAll(`[data-exp-ai-action][data-index="${index}"]`).forEach(button => {
+        if (!button.dataset.baseText) button.dataset.baseText = button.textContent;
+        button.disabled = loading;
+        button.style.opacity = loading ? '0.72' : '1';
+        button.textContent = loading
+          ? (button.dataset.expAiAction === 'improve' ? 'AI Improving...' : 'AI Writing...')
+          : button.dataset.baseText;
+      });
+    }
+
+    function setButtonLoading(button, loading, loadingText) {
+      if (!button) return;
+      if (!button.dataset.baseText) button.dataset.baseText = button.textContent;
+      button.disabled = loading;
+      button.style.opacity = loading ? '0.72' : '1';
+      button.textContent = loading ? loadingText : button.dataset.baseText;
+    }
+
+    function buildCandidateContext(extraLines = []) {
+      const experienceSnapshot = state.experience
+        .filter(item => Object.values(item).some(value => String(value || '').trim()))
+        .map(item => [item.role, item.company, item.location, item.date, item.details].filter(Boolean).join(' | '))
+        .join(' || ');
+
+      const educationSnapshot = state.education
+        .filter(item => Object.values(item).some(value => String(value || '').trim()))
+        .map(item => [item.degree, item.school, item.location, item.date, item.details].filter(Boolean).join(' | '))
+        .join(' || ');
+
+      return [
+        `Candidate name: ${state.fullName || 'N/A'}`,
+        `Candidate headline: ${state.jobTitle || 'N/A'}`,
+        `Location: ${state.city || 'N/A'}`,
+        `Professional summary: ${state.summary || 'N/A'}`,
+        `Skills: ${state.skills || 'N/A'}`,
+        `Languages: ${state.languages || 'N/A'}`,
+        `Achievements: ${state.certifications || 'N/A'}`,
+        `Experience history: ${experienceSnapshot || 'N/A'}`,
+        `Education history: ${educationSnapshot || 'N/A'}`,
+        ...extraLines
+      ].filter(Boolean).join('\n\n');
+    }
+
+    async function callSelectedAi(systemPrompt, userPrompt, settings) {
+      let raw;
+
+      if (settings.provider === 'puter-free') {
+        if (typeof puter === 'undefined' || !puter?.ai?.chat) {
+          throw new Error('Puter SDK not loaded.');
+        }
+
+        const puterResponse = await puter.ai.chat([
+          { role: 'system', content: systemPrompt },
+          { role: 'user', content: userPrompt }
+        ], {
+          model: settings.model || 'gemini-3.5-flash',
+          temperature: 0.7
+        });
+
+        raw = puterResponse?.message?.content ?? puterResponse;
+      } else if (settings.provider === 'backend-secure') {
+        const response = await fetch('/api/ai/generate', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            model: settings.model || 'gemini-2.5-flash',
+            systemPrompt,
+            userPrompt,
+            temperature: 0.7
+          })
+        });
+
+        if (!response.ok) {
+          const errorText = await response.text();
+          throw new Error(errorText || `Backend request failed with status ${response.status}`);
+        }
+
+        const data = await response.json();
+        raw = data?.text;
+      } else {
+        const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${settings.apiKey}`,
+            'HTTP-Referer': window.location.href || 'https://local.eurocv.studio',
+            'X-Title': 'EuroCV Studio'
+          },
+          body: JSON.stringify({
+            model: settings.model || 'openai/gpt-4o-mini',
+            temperature: 0.7,
+            messages: [
+              { role: 'system', content: systemPrompt },
+              { role: 'user', content: userPrompt }
+            ]
+          })
+        });
+
+        if (!response.ok) {
+          const errorText = await response.text();
+          throw new Error(errorText || `Request failed with status ${response.status}`);
+        }
+
+        const data = await response.json();
+        raw = data?.choices?.[0]?.message?.content;
+      }
+
+      return raw;
+    }
+
+    async function runAiTask({
+      typeLabel,
+      statusSetter,
+      loadingSetter,
+      systemPrompt,
+      userPrompt,
+      sanitizer = sanitizeAiOutput,
+      onSuccess
+    }) {
+      const settings = getAiSettingsFromInputs();
+
+      if (settings.provider === 'openrouter' && !settings.apiKey) {
+        setGlobalAiStatus('Please add your OpenRouter API key first, or switch back to Puter Free mode.', 'error');
+        alert('Please add your OpenRouter API key first, or switch back to Puter Free mode.');
+        return;
+      }
+
+      saveAiSettingsToStorage(true);
+      loadingSetter?.(true);
+      statusSetter?.(`AI is generating ${typeLabel}...`, 'loading');
+      setGlobalAiStatus(`Generating ${typeLabel}...`, 'loading');
+
+      try {
+        const raw = await callSelectedAi(systemPrompt, userPrompt, settings);
+        const output = sanitizer(raw);
+
+        if (!output) {
+          throw new Error('AI returned an empty response.');
+        }
+
+        onSuccess(output);
+        statusSetter?.('AI output inserted. You can still edit it manually.', 'success');
+        setGlobalAiStatus(`${typeLabel} ready.`, 'success');
+      } catch (error) {
+        console.error(error);
+        const message = settings.provider === 'puter-free'
+          ? 'Free AI request failed. Open this file in a normal browser and make sure the external Puter script can load.'
+          : settings.provider === 'backend-secure'
+            ? 'Backend AI request failed. Make sure the included backend server is running and configured correctly.'
+            : 'AI request failed. If you are testing inside the Arena preview, open the file in a normal browser. Also check your API key, model name and provider permissions.';
+        statusSetter?.(message, 'error');
+        setGlobalAiStatus(message, 'error');
+      } finally {
+        loadingSetter?.(false);
+      }
+    }
+
+    async function generateExperienceDescription(index, mode = 'suggest') {
+      const item = state.experience[index];
+
+      if (!item || !String(item.role || '').trim()) {
+        setExperienceAiStatus(index, 'Add at least the role title first, then ask AI for a description.', 'error');
+        return;
+      }
+
+      const instruction = mode === 'improve'
+        ? 'Improve and rewrite the current CV experience description.'
+        : 'Write a professional CV experience description.';
+
+      const settings = getAiSettingsFromInputs();
+      const systemPrompt = `You are an expert resume writer. Return only plain text. No markdown, no bullets, no headings, no quotation marks. Write in ${settings.language}. Tone: ${settings.tone}. Keep it ATS-friendly, concise, realistic and achievement-oriented. Write 2 to 3 sentences and keep it between 45 and 85 words.`;
+      const userPrompt = buildCandidateContext([
+        instruction,
+        `Role: ${item.role || 'N/A'}`,
+        `Company: ${item.company || 'N/A'}`,
+        `Location: ${item.location || 'N/A'}`,
+        `Dates: ${item.date || 'N/A'}`,
+        mode === 'improve' && item.details ? `Existing description: ${item.details}` : '',
+        'Focus on impact, responsibilities, collaboration, tools and measurable outcomes where appropriate.'
+      ]);
+
+      await runAiTask({
+        typeLabel: `experience description for Experience ${index + 1}`,
+        statusSetter: (message, type) => setExperienceAiStatus(index, message, type),
+        loadingSetter: loading => setExperienceButtonsLoading(index, loading),
+        systemPrompt,
+        userPrompt,
+        sanitizer: sanitizeAiOutput,
+        onSuccess: suggestion => {
+          state.experience[index].details = suggestion;
+          const textarea = els.experienceList.querySelector(`textarea[data-exp-field="details"][data-index="${index}"]`);
+          if (textarea) textarea.value = suggestion;
+          renderPreview();
+        }
+      });
+    }
+
+    async function generateSummary(mode = 'suggest') {
+      const settings = getAiSettingsFromInputs();
+      const systemPrompt = `You are an expert resume writer. Return only plain text. No markdown, no bullets, no headings, no quotation marks. Write in ${settings.language}. Tone: ${settings.tone}. Create a strong professional summary for a CV in 55 to 95 words.`;
+      const userPrompt = buildCandidateContext([
+        mode === 'improve'
+          ? `Improve this current summary: ${state.summary || 'N/A'}`
+          : 'Write a strong professional summary for the candidate.',
+        'Highlight experience level, major strengths, domain expertise, tools, measurable value and career focus.'
+      ]);
+
+      await runAiTask({
+        typeLabel: 'professional summary',
+        statusSetter: (message, type) => setStatusElement(els.aiSummaryStatus, message, type),
+        loadingSetter: loading => {
+          setButtonLoading(els.aiSummaryBtn, loading, 'AI Writing...');
+          setButtonLoading(els.aiImproveSummaryBtn, loading, 'AI Improving...');
+        },
+        systemPrompt,
+        userPrompt,
+        sanitizer: sanitizeAiOutput,
+        onSuccess: suggestion => {
+          state.summary = suggestion;
+          els.summary.value = suggestion;
+          renderPreview();
+        }
+      });
+    }
+
+    async function generateSkills(mode = 'suggest') {
+      const settings = getAiSettingsFromInputs();
+      const systemPrompt = `You are an expert resume writer. Return only plain text as a comma-separated list. No bullets, no numbering, no headings. Write in ${settings.language}. Suggest 10 to 18 relevant CV skills based on the candidate profile.`;
+      const userPrompt = buildCandidateContext([
+        mode === 'improve'
+          ? `Improve, clean and reorganize this skills list: ${state.skills || 'N/A'}`
+          : 'Suggest a strong skills list for the candidate.',
+        'Include hard skills, tools, domain skills and soft skills only if they are relevant for a CV.'
+      ]);
+
+      await runAiTask({
+        typeLabel: 'skills list',
+        statusSetter: (message, type) => setStatusElement(els.aiSkillsStatus, message, type),
+        loadingSetter: loading => {
+          setButtonLoading(els.aiSkillsBtn, loading, 'AI Writing...');
+          setButtonLoading(els.aiImproveSkillsBtn, loading, 'AI Improving...');
+        },
+        systemPrompt,
+        userPrompt,
+        sanitizer: sanitizeSkillsOutput,
+        onSuccess: suggestion => {
+          state.skills = suggestion;
+          els.skills.value = suggestion;
+          renderPreview();
+        }
+      });
+    }
+
+    async function generateCoverLetter(mode = 'suggest') {
+      const settings = getAiSettingsFromInputs();
+      const targetJob = state.targetJobTitle || state.jobTitle || 'the advertised role';
+      const targetCompany = state.targetCompany || 'the company';
+      const hiringManager = state.hiringManager || 'Hiring Manager';
+      const targetTone = state.coverLetterTone || 'professional';
+
+      if (!String(state.jobDescription || '').trim() && mode !== 'improve') {
+        setStatusElement(els.aiCoverLetterStatus, 'Add a job description or key requirements first for a better cover letter.', 'error');
+        return;
+      }
+
+      const systemPrompt = `You are an expert cover letter writer. Return only plain text with natural paragraph breaks. No markdown, no headings outside the letter body, and no bullet points. Write in ${settings.language}. Tone: ${targetTone}. Keep it professional, specific and job-focused. Write a compelling cover letter in 220 to 340 words.`;
+      const userPrompt = buildCandidateContext([
+        mode === 'improve'
+          ? `Improve and rewrite this current cover letter: ${state.coverLetter || 'N/A'}`
+          : 'Write a tailored cover letter for the candidate.',
+        `Target job title: ${targetJob}`,
+        `Target company: ${targetCompany}`,
+        `Hiring manager: ${hiringManager}`,
+        `Job description / requirements: ${state.jobDescription || 'N/A'}`,
+        'Start with an appropriate greeting, connect the candidate experience to the role, show value, and end with a strong closing.'
+      ]);
+
+      await runAiTask({
+        typeLabel: 'cover letter',
+        statusSetter: (message, type) => setStatusElement(els.aiCoverLetterStatus, message, type),
+        loadingSetter: loading => {
+          setButtonLoading(els.aiCoverLetterBtn, loading, 'AI Writing...');
+          setButtonLoading(els.aiImproveCoverLetterBtn, loading, 'AI Improving...');
+        },
+        systemPrompt,
+        userPrompt,
+        sanitizer: sanitizeAiLongText,
+        onSuccess: suggestion => {
+          state.coverLetter = suggestion;
+          els.coverLetter.value = suggestion;
+          renderCoverLetterPreview();
+        }
+      });
+    }
+
+    async function copyCoverLetter() {
+      const text = (state.coverLetter || '').trim();
+      if (!text) {
+        setStatusElement(els.aiCoverLetterStatus, 'Generate or write a cover letter first, then copy it.', 'error');
+        return;
+      }
+
+      try {
+        await navigator.clipboard.writeText(text);
+        setStatusElement(els.aiCoverLetterStatus, 'Cover letter copied to clipboard.', 'success');
+      } catch (error) {
+        setStatusElement(els.aiCoverLetterStatus, 'Copy failed in this browser. You can manually select the text instead.', 'error');
+      }
+    }
+
+    function downloadCoverLetter() {
+      const text = (state.coverLetter || '').trim();
+      if (!text) {
+        setStatusElement(els.aiCoverLetterStatus, 'Generate or write a cover letter first, then download it.', 'error');
+        return;
+      }
+
+      const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      const safeName = (state.fullName || 'candidate').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      link.download = `${safeName}-cover-letter.txt`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(link.href);
+      setStatusElement(els.aiCoverLetterStatus, 'Cover letter downloaded as a text file.', 'success');
+    }
+
+    function renderFilters() {
+      els.filters.innerHTML = categories.map(category => `
+        <button class="filter-chip ${activeCategory === category ? 'active' : ''}" type="button" data-category="${escapeHtml(category)}">
+          ${escapeHtml(category)}
+        </button>
+      `).join('');
+
+      els.filters.querySelectorAll('[data-category]').forEach(button => {
+        button.addEventListener('click', () => {
+          activeCategory = button.dataset.category;
+          renderFilters();
+          renderTemplateGrid();
+        });
+      });
+    }
+
+    function createThumbModeClass(mode) {
+      if (mode === 'top' || mode === 'banner' || mode === 'creative' || mode === 'eu') return 'topbar';
+      if (mode === 'minimal') return 'minimal';
+      return '';
+    }
+
+    function renderTemplateGrid() {
+      const filtered = activeCategory === 'All'
+        ? templates
+        : templates.filter(template => template.category === activeCategory);
+
+      els.templateGrid.innerHTML = filtered.map(template => {
+        const active = state.templateId === template.id ? 'active' : '';
+        const thumbClass = createThumbModeClass(template.mode);
+        const background = `linear-gradient(135deg, ${template.accent}, ${lighten(template.accent, 0.25)})`;
+        return `
+          <article class="template-card ${active}" data-template-id="${template.id}" style="background:${background}; --thumb-accent:${template.accent}; --thumb-accent-2:${template.accent2};">
+            <div class="template-top">
+              <span class="template-tag">${escapeHtml(template.tag)}</span>
+              <div class="palette">
+                <span style="background:${template.accent};"></span>
+                <span style="background:${template.accent2};"></span>
+                <span style="background:${template.sidebar};"></span>
+              </div>
+            </div>
+            <div class="template-thumb">
+              <div class="thumb-frame ${thumbClass}">
+                ${thumbClass === 'topbar'
+                  ? `
+                    <div class="thumb-head"></div>
+                    <div class="thumb-main">
+                      <div class="thumb-stack">
+                        <div class="thumb-col">
+                          <div class="thumb-row med"></div>
+                          <div class="thumb-row long"></div>
+                          <div class="thumb-row small"></div>
+                          <div class="thumb-row med"></div>
+                        </div>
+                        <div class="thumb-col">
+                          <div class="thumb-row small"></div>
+                          <div class="thumb-row long"></div>
+                          <div class="thumb-row med"></div>
+                          <div class="thumb-row long"></div>
+                        </div>
+                      </div>
+                    </div>
+                  ` : thumbClass === 'minimal'
+                  ? `
+                    <div class="thumb-head"></div>
+                    <div class="thumb-main">
+                      <div class="thumb-col">
+                        <div class="thumb-row med"></div>
+                        <div class="thumb-row long"></div>
+                        <div class="thumb-row long"></div>
+                        <div class="thumb-row small"></div>
+                      </div>
+                      <div class="thumb-col">
+                        <div class="thumb-row med"></div>
+                        <div class="thumb-row long"></div>
+                        <div class="thumb-row med"></div>
+                        <div class="thumb-row long"></div>
+                      </div>
+                    </div>
+                  ` : `
+                    <div class="thumb-side"></div>
+                    <div class="thumb-main">
+                      <div class="thumb-col">
+                        <div class="thumb-row med"></div>
+                        <div class="thumb-row long"></div>
+                        <div class="thumb-row long"></div>
+                      </div>
+                      <div class="thumb-col">
+                        <div class="thumb-row small"></div>
+                        <div class="thumb-row long"></div>
+                        <div class="thumb-row med"></div>
+                        <div class="thumb-row long"></div>
+                      </div>
+                    </div>
+                  `}
+              </div>
+            </div>
+            <h3>${escapeHtml(template.name)}</h3>
+            <p>${escapeHtml(template.description)}</p>
+          </article>
+        `;
+      }).join('');
+
+      els.templateGrid.querySelectorAll('[data-template-id]').forEach(card => {
+        card.addEventListener('click', () => {
+          state.templateId = card.dataset.templateId;
+          const selected = getTemplateById(state.templateId);
+          state.accentColor = selected.accent;
+          syncInputsFromState();
+          renderAll();
+          document.getElementById('builder').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      });
+    }
+
+    function renderTemplateSelect() {
+      els.templateSelect.innerHTML = templates.map(template => `
+        <option value="${template.id}">${template.name} — ${template.category}</option>
+      `).join('');
+      els.templateSelect.value = state.templateId;
+    }
+
+    function renderExperienceInputs() {
+      els.experienceList.innerHTML = state.experience.map((item, index) => `
+        <div class="block" style="margin-bottom:12px; padding:14px;">
+          <div class="block-head" style="margin-bottom:10px;">
+            <strong>Experience ${index + 1}</strong>
+            <button class="danger-btn remove-exp" type="button" data-index="${index}">Remove</button>
+          </div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label>Role</label>
+              <input type="text" data-exp-field="role" data-index="${index}" value="${escapeHtml(item.role)}" />
+            </div>
+            <div class="form-group">
+              <label>Company</label>
+              <input type="text" data-exp-field="company" data-index="${index}" value="${escapeHtml(item.company)}" />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label>Location</label>
+              <input type="text" data-exp-field="location" data-index="${index}" value="${escapeHtml(item.location)}" />
+            </div>
+            <div class="form-group">
+              <label>Date</label>
+              <input type="text" data-exp-field="date" data-index="${index}" value="${escapeHtml(item.date)}" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Description</label>
+            <textarea data-exp-field="details" data-index="${index}">${escapeHtml(item.details)}</textarea>
+            <div class="mini-actions">
+              <button class="soft-btn" type="button" data-exp-ai-action="suggest" data-index="${index}">AI Suggest Description</button>
+              <button class="ghost-btn" type="button" data-exp-ai-action="improve" data-index="${index}">AI Improve Existing</button>
+            </div>
+            <div class="ai-status" data-exp-ai-status="${index}"></div>
+          </div>
+        </div>
+      `).join('');
+
+      els.experienceList.querySelectorAll('[data-exp-field]').forEach(input => {
+        input.addEventListener('input', event => {
+          const index = Number(event.target.dataset.index);
+          const field = event.target.dataset.expField;
+          state.experience[index][field] = event.target.value;
+          renderPreview();
+        });
+      });
+
+      els.experienceList.querySelectorAll('[data-exp-ai-action]').forEach(button => {
+        button.addEventListener('click', () => {
+          generateExperienceDescription(Number(button.dataset.index), button.dataset.expAiAction);
+        });
+      });
+
+      els.experienceList.querySelectorAll('.remove-exp').forEach(button => {
+        button.addEventListener('click', () => {
+          state.experience.splice(Number(button.dataset.index), 1);
+          if (!state.experience.length) {
+            state.experience.push({ role: '', company: '', location: '', date: '', details: '' });
+          }
+          renderExperienceInputs();
+          renderPreview();
+        });
+      });
+    }
+
+    function renderEducationInputs() {
+      els.educationList.innerHTML = state.education.map((item, index) => `
+        <div class="block" style="margin-bottom:12px; padding:14px;">
+          <div class="block-head" style="margin-bottom:10px;">
+            <strong>Education ${index + 1}</strong>
+            <button class="danger-btn remove-edu" type="button" data-index="${index}">Remove</button>
+          </div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label>Degree</label>
+              <input type="text" data-edu-field="degree" data-index="${index}" value="${escapeHtml(item.degree)}" />
+            </div>
+            <div class="form-group">
+              <label>Institute</label>
+              <input type="text" data-edu-field="school" data-index="${index}" value="${escapeHtml(item.school)}" />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label>Location</label>
+              <input type="text" data-edu-field="location" data-index="${index}" value="${escapeHtml(item.location)}" />
+            </div>
+            <div class="form-group">
+              <label>Date</label>
+              <input type="text" data-edu-field="date" data-index="${index}" value="${escapeHtml(item.date)}" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Description</label>
+            <textarea data-edu-field="details" data-index="${index}">${escapeHtml(item.details)}</textarea>
+          </div>
+        </div>
+      `).join('');
+
+      els.educationList.querySelectorAll('[data-edu-field]').forEach(input => {
+        input.addEventListener('input', event => {
+          const index = Number(event.target.dataset.index);
+          const field = event.target.dataset.eduField;
+          state.education[index][field] = event.target.value;
+          renderPreview();
+        });
+      });
+
+      els.educationList.querySelectorAll('.remove-edu').forEach(button => {
+        button.addEventListener('click', () => {
+          state.education.splice(Number(button.dataset.index), 1);
+          if (!state.education.length) {
+            state.education.push({ degree: '', school: '', location: '', date: '', details: '' });
+          }
+          renderEducationInputs();
+          renderPreview();
+        });
+      });
+    }
+
+    function renderContactCards() {
+      const entries = [
+        ['Email', state.email],
+        ['Phone', state.phone],
+        ['Location', state.city],
+        ['Website', state.website],
+        ['Profile', state.linkedin]
+      ].filter(([, value]) => value && value.trim());
+
+      if (!entries.length) {
+        return '<div class="empty-note">Add contact details from the editor panel.</div>';
+      }
+
+      return `
+        <div class="contact-list">
+          ${entries.map(([label, value]) => `
+            <div class="contact-card">
+              <strong>${escapeHtml(label)}</strong>
+              <span>${escapeHtml(value)}</span>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function renderPills() {
+      const skills = splitCommaText(state.skills);
+      return skills.length
+        ? `<div class="pill-wrap">${skills.map(skill => `<span class="skill-pill">${escapeHtml(skill)}</span>`).join('')}</div>`
+        : '<div class="empty-note">Add some skills to display them here.</div>';
+    }
+
+    function renderLanguagePills() {
+      const languages = splitCommaText(state.languages).map(splitLanguageEntry);
+      return languages.length
+        ? `<div class="pill-wrap">${languages.map(language => `
+            <span class="lang-pill">
+              ${escapeHtml(language.name)}
+              ${language.level ? `<span class="lang-level">${escapeHtml(language.level)}</span>` : ''}
+            </span>
+          `).join('')}</div>`
+        : '<div class="empty-note">Add languages like English - Fluent.</div>';
+    }
+
+    function renderCertificationPills() {
+      const certifications = splitCommaText(state.certifications);
+      return certifications.length
+        ? `<div class="pill-wrap">${certifications.map(item => `<span class="skill-pill">${escapeHtml(item)}</span>`).join('')}</div>`
+        : '<div class="empty-note">Optional achievements can appear here.</div>';
+    }
+
+    function renderItems(items, type) {
+      const itemHtml = items
+        .filter(entry => Object.values(entry).some(value => String(value).trim()))
+        .map(entry => {
+          const title = type === 'experience' ? entry.role : entry.degree;
+          const org = type === 'experience' ? entry.company : entry.school;
+          return `
+            <article class="item">
+              <div class="item-top">
+                <div>
+                  <h4>${escapeHtml(title || (type === 'experience' ? 'Role title' : 'Degree title'))}</h4>
+                  <div class="sub">${escapeHtml([org, entry.location].filter(Boolean).join(' • '))}</div>
+                </div>
+                <div class="date">${escapeHtml(entry.date || '')}</div>
+              </div>
+              ${entry.details ? `<p>${escapeHtml(entry.details)}</p>` : ''}
+            </article>
+          `;
+        }).join('');
+
+      return itemHtml || '<div class="empty-note">No entries added yet.</div>';
+    }
+
+    function getInitials(name) {
+      return (name || 'CV')
+        .split(' ')
+        .filter(Boolean)
+        .slice(0, 2)
+        .map(part => part[0].toUpperCase())
+        .join('');
+    }
+
+    function renderPreview() {
+      const template = getTemplateById(state.templateId);
+      const accent = state.accentColor || template.accent;
+      const accent2 = darken(accent, 0.28);
+      const fontClass = template.font === 'serif' ? 'serif' : template.font === 'rounded' ? 'rounded' : '';
+      const modeClass = template.mode === 'sidebar' ? '' : `mode-${template.mode}`;
+      const classes = ['cv-paper', fontClass, modeClass, template.mode === 'creative' ? 'creative' : '', template.category === 'Compact' ? 'compact' : '']
+        .filter(Boolean)
+        .join(' ');
+
+      const photo = state.showPhoto
+        ? (state.photo
+          ? `<div class="cv-photo"><img src="${state.photo}" alt="Profile photo" /></div>`
+          : `<div class="cv-photo"><div class="cv-photo-fallback">${escapeHtml(getInitials(state.fullName))}</div></div>`)
+        : '';
+
+      const sideSections = `
+        <section class="cv-section">
+          <h3 class="cv-section-title">Contact</h3>
+          ${renderContactCards()}
+        </section>
+        <section class="cv-section">
+          <h3 class="cv-section-title">Skills</h3>
+          ${renderPills()}
+        </section>
+        <section class="cv-section">
+          <h3 class="cv-section-title">Languages</h3>
+          ${renderLanguagePills()}
+        </section>
+        <section class="cv-section">
+          <h3 class="cv-section-title">Achievements</h3>
+          ${renderCertificationPills()}
+        </section>
+      `;
+
+      const contentSections = `
+        <section class="cv-summary full">
+          ${state.summary ? escapeHtml(state.summary) : '<span class="empty-note">Write a summary to show it here.</span>'}
+        </section>
+        <section class="cv-section full">
+          <h3 class="cv-section-title">Work experience</h3>
+          ${renderItems(state.experience, 'experience')}
+        </section>
+        <section class="cv-section ${template.mode === 'top' || template.mode === 'banner' ? '' : 'full'}">
+          <h3 class="cv-section-title">Education</h3>
+          ${renderItems(state.education, 'education')}
+        </section>
+      `;
+
+      els.cvPreview.innerHTML = `
+        <article class="${classes}"
+          style="
+            --accent:${accent};
+            --accent-2:${accent2};
+            --sidebar:${template.sidebar};
+            --paper-bg:${template.paper};
+            --paper-text:${template.text};
+            --muted-paper:#68778f;
+          ">
+          <header class="cv-header">
+            <div class="cv-header-inner">
+              <div class="cv-header-main">
+                <h1 class="cv-name">${escapeHtml(state.fullName || 'Your Name')}</h1>
+                <p class="cv-title">${escapeHtml(state.jobTitle || 'Professional Title')}</p>
+                <div class="cv-contact">
+                  ${state.email ? `<span class="chip">${escapeHtml(state.email)}</span>` : ''}
+                  ${state.phone ? `<span class="chip">${escapeHtml(state.phone)}</span>` : ''}
+                  ${state.city ? `<span class="chip">${escapeHtml(state.city)}</span>` : ''}
+                </div>
+              </div>
+              ${photo}
+            </div>
+          </header>
+          <div class="cv-body">
+            <aside class="cv-side">${sideSections}</aside>
+            <main class="cv-content">${contentSections}</main>
+          </div>
+        </article>
+      `;
+
+      els.activeTemplateLabel.textContent = `Selected template: ${template.name}`;
+    }
+
+    function renderCoverLetterPreview() {
+      const salutationName = state.hiringManager || 'Hiring Manager';
+      const heading = state.targetCompany
+        ? `Cover Letter — ${state.targetCompany}`
+        : 'Cover Letter Preview';
+      const meta = [state.targetJobTitle, state.targetCompany].filter(Boolean).join(' • ');
+      const content = (state.coverLetter || '').trim();
+
+      els.coverLetterPreview.innerHTML = `
+        <h4>${escapeHtml(heading)}</h4>
+        <div class="meta">${escapeHtml(meta || 'AI-generated cover letter will appear here')}</div>
+        <div>${content
+          ? escapeHtml(content)
+          : `<span class="cover-letter-empty">Dear ${escapeHtml(salutationName)},\n\nYour cover letter preview will appear here once you write it manually or generate it with AI.</span>`}
+        </div>
+      `;
+    }
+
+    function setAuthStatus(message, type = '') {
+      setStatusElement(els.authStatus, message, type);
+    }
+
+    function formatDateTime(value) {
+      if (!value) return '—';
+      try {
+        return new Date(value).toLocaleString();
+      } catch (error) {
+        return value;
+      }
+    }
+
+    function renderCloudResumeList() {
+      if (!els.cloudResumeList) return;
+      if (!currentUser) {
+        els.cloudResumeList.innerHTML = '<div class="empty-note">Login ke baad saved CVs yahan nazar ayenge.</div>';
+        return;
+      }
+
+      if (!cloudResumes.length) {
+        els.cloudResumeList.innerHTML = '<div class="empty-note">Abhi koi cloud CV save nahi hui.</div>';
+        return;
+      }
+
+      els.cloudResumeList.innerHTML = cloudResumes.map(item => `
+        <div class="list-card">
+          <strong>${escapeHtml(item.title || 'Untitled CV')}</strong>
+          <small>Updated: ${escapeHtml(formatDateTime(item.updatedAt))}</small>
+          <div class="mini-actions" style="margin-top:10px;">
+            <button class="ghost-btn" type="button" data-cloud-load="${item.id}">Load</button>
+          </div>
+        </div>
+      `).join('');
+
+      els.cloudResumeList.querySelectorAll('[data-cloud-load]').forEach(button => {
+        button.addEventListener('click', async () => {
+          const id = button.dataset.cloudLoad;
+          const record = cloudResumes.find(item => item.id === id);
+          if (!record?.data) return;
+          state = { ...defaultState(), ...record.data };
+          syncInputsFromState();
+          renderAll();
+          setAuthStatus('Cloud CV successfully loaded.', 'success');
+        });
+      });
+    }
+
+    function renderAdminPanel() {
+      if (!els.adminPanel) return;
+      const isAdmin = currentUser?.role === 'admin';
+      els.adminPanel.classList.toggle('hidden', !isAdmin);
+      if (!isAdmin) return;
+
+      els.adminSummary.innerHTML = `
+        Admin overview: <strong>${adminData.totalUsers || 0}</strong> users • <strong>${adminData.totalResumes || 0}</strong> saved CVs
+      `;
+
+      els.adminUsersList.innerHTML = (adminData.users || []).length
+        ? adminData.users.map(user => `
+            <div class="list-card">
+              <strong>${escapeHtml(user.name || 'Unnamed')}</strong>
+              <small>${escapeHtml(user.email)} • Role: ${escapeHtml(user.role)} • Joined: ${escapeHtml(formatDateTime(user.createdAt))}</small>
+            </div>
+          `).join('')
+        : '<div class="empty-note">No users found.</div>';
+
+      els.adminResumesList.innerHTML = (adminData.resumes || []).length
+        ? adminData.resumes.map(item => `
+            <div class="list-card">
+              <strong>${escapeHtml(item.title || 'Untitled CV')}</strong>
+              <small>${escapeHtml(item.ownerEmail || 'Unknown owner')} • Updated: ${escapeHtml(formatDateTime(item.updatedAt))}</small>
+            </div>
+          `).join('')
+        : '<div class="empty-note">No saved CVs found.</div>';
+    }
+
+    function collectCvPayload() {
+      return JSON.parse(JSON.stringify(state));
+    }
+
+    async function apiFetch(url, options = {}) {
+      const response = await fetch(url, {
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(options.headers || {})
+        },
+        ...options
+      });
+
+      const isJson = response.headers.get('content-type')?.includes('application/json');
+      const data = isJson ? await response.json().catch(() => ({})) : await response.text();
+      if (!response.ok) {
+        throw new Error((isJson && (data.error || data.details)) || String(data) || `Request failed: ${response.status}`);
+      }
+      return data;
+    }
+
+    async function refreshSession() {
+      try {
+        const data = await apiFetch('/api/auth/me', { method: 'GET' });
+        currentUser = data.user || null;
+        setAuthStatus(currentUser ? `Logged in as ${currentUser.email}` : 'Not logged in.', currentUser ? 'success' : '');
+        await refreshCloudResumes();
+        if (currentUser?.role === 'admin') {
+          await refreshAdminPanel();
+        } else {
+          adminData = { users: [], resumes: [], totalUsers: 0, totalResumes: 0 };
+          renderAdminPanel();
+        }
+      } catch (error) {
+        currentUser = null;
+        cloudResumes = [];
+        renderCloudResumeList();
+        adminData = { users: [], resumes: [], totalUsers: 0, totalResumes: 0 };
+        renderAdminPanel();
+        setAuthStatus('Backend not connected yet or no active session found.', '');
+      }
+    }
+
+    async function signup() {
+      try {
+        const data = await apiFetch('/api/auth/signup', {
+          method: 'POST',
+          body: JSON.stringify({
+            name: els.authName.value,
+            email: els.authEmail.value,
+            password: els.authPassword.value
+          })
+        });
+        currentUser = data.user;
+        setAuthStatus(`Signup successful. Logged in as ${currentUser.email}`, 'success');
+        await refreshSession();
+      } catch (error) {
+        setAuthStatus(error.message, 'error');
+      }
+    }
+
+    async function login() {
+      try {
+        const data = await apiFetch('/api/auth/login', {
+          method: 'POST',
+          body: JSON.stringify({
+            email: els.authEmail.value,
+            password: els.authPassword.value
+          })
+        });
+        currentUser = data.user;
+        setAuthStatus(`Login successful. Welcome ${currentUser.name || currentUser.email}`, 'success');
+        await refreshSession();
+      } catch (error) {
+        setAuthStatus(error.message, 'error');
+      }
+    }
+
+    async function logout() {
+      try {
+        await apiFetch('/api/auth/logout', { method: 'POST', body: JSON.stringify({}) });
+      } catch (error) {
+        // ignore network detail and continue clearing local UI
+      }
+      currentUser = null;
+      cloudResumes = [];
+      adminData = { users: [], resumes: [], totalUsers: 0, totalResumes: 0 };
+      renderCloudResumeList();
+      renderAdminPanel();
+      setAuthStatus('Logged out successfully.', 'success');
+    }
+
+    async function saveCloudResume() {
+      if (!currentUser) {
+        setAuthStatus('Login first to save CVs in the backend database.', 'error');
+        return;
+      }
+
+      const title = (els.cloudResumeTitle.value || `${state.fullName || 'My'} CV`).trim();
+      try {
+        await apiFetch('/api/resumes/save', {
+          method: 'POST',
+          body: JSON.stringify({ title, data: collectCvPayload() })
+        });
+        setAuthStatus('CV saved to cloud database.', 'success');
+        await refreshCloudResumes();
+        if (currentUser?.role === 'admin') await refreshAdminPanel();
+      } catch (error) {
+        setAuthStatus(error.message, 'error');
+      }
+    }
+
+    async function refreshCloudResumes() {
+      if (!currentUser) {
+        cloudResumes = [];
+        renderCloudResumeList();
+        return;
+      }
+      try {
+        const data = await apiFetch('/api/resumes/my', { method: 'GET' });
+        cloudResumes = data.resumes || [];
+        renderCloudResumeList();
+      } catch (error) {
+        setAuthStatus(error.message, 'error');
+      }
+    }
+
+    async function refreshAdminPanel() {
+      if (!currentUser || currentUser.role !== 'admin') {
+        renderAdminPanel();
+        return;
+      }
+      try {
+        const data = await apiFetch('/api/admin/overview', { method: 'GET' });
+        adminData = data;
+        renderAdminPanel();
+      } catch (error) {
+        setAuthStatus(error.message, 'error');
+      }
+    }
+
+    function getBaseStylesForExport() {
+      return Array.from(document.querySelectorAll('style')).map(style => style.textContent).join('\n');
+    }
+
+    function exportPdf(mode = 'cv') {
+      const isCover = mode === 'cover';
+      const title = isCover ? 'Cover Letter Export' : 'CV Export';
+      const bodyContent = isCover
+        ? els.coverLetterPreview.outerHTML
+        : els.cvPreview.innerHTML;
+      const popup = window.open('', '_blank', 'width=1200,height=900');
+      if (!popup) {
+        alert('Please allow popups to export PDF.');
+        return;
+      }
+
+      popup.document.write(`
+        <html>
+          <head>
+            <title>${title}</title>
+            <style>
+              ${getBaseStylesForExport()}
+              body { background:#fff; margin:0; padding:18px; }
+              .preview-meta, .top-ribbon, .navbar, .hero, .stats, .template-section, .editor-panel, .preview-toolbar, .site-footer, .footer-note { display:none !important; }
+              @page { size: A4; margin: 12mm; }
+              .cv-paper, .cover-letter-paper { box-shadow:none !important; border:0 !important; width:100% !important; margin:0 auto !important; border-radius:0 !important; }
+            </style>
+          </head>
+          <body>${bodyContent}</body>
+        </html>
+      `);
+      popup.document.close();
+      popup.focus();
+      setTimeout(() => popup.print(), 450);
+    }
+
+    async function exportDocx(type = 'cv') {
+      try {
+        const response = await fetch('/api/export/docx', {
+          method: 'POST',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ type, data: collectCvPayload() })
+        });
+
+        if (!response.ok) {
+          const text = await response.text();
+          throw new Error(text || 'DOCX export failed.');
+        }
+
+        const blob = await response.blob();
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        const safeName = (state.fullName || 'candidate').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+        link.href = url;
+        link.download = type === 'cover' ? `${safeName}-cover-letter.docx` : `${safeName}-cv.docx`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+        setAuthStatus(type === 'cover' ? 'Cover letter DOCX downloaded.' : 'CV DOCX downloaded.', 'success');
+      } catch (error) {
+        setAuthStatus('DOCX export ke liye backend server run hona zaroori hai.', 'error');
+      }
+    }
+
+    function applyUrduUi() {
+      const map = [
+        ['.top-ribbon span:last-child', 'یہ ایک اصل CV بلڈر ہے جو یورپی طرزِ ڈیزائن سے متاثر ہے۔ سرکاری برانڈنگ شامل نہیں کی گئی۔'],
+        ['.brand small', 'یوروپاس سے متاثر CV میکر — متعدد ڈیزائنز کے ساتھ'],
+        ['.navbar .ghost-btn', 'ٹیمپلیٹس دیکھیں'],
+        ['.navbar .primary-btn', 'بلڈر شروع کریں'],
+        ['.eyebrow', 'یورپی اسٹائل لے آؤٹ • تیز ایڈیٹنگ • PDF تیار'],
+        ['.hero h1', 'پیشہ ورانہ CV بنائیں — یورپاس طرز کے شاندار تجربے کے ساتھ۔'],
+        ['.hero p', 'اس ویب سائٹ میں لائیو پریویو، متعدد ٹیمپلیٹس، AI لکھائی، کلاؤڈ سیو، کور لیٹر، DOCX ایکسپورٹ اور محفوظ بیک اینڈ سپورٹ شامل ہے۔'],
+        ['.hero-actions .primary-btn', 'بلڈر کھولیں'],
+        ['.hero-actions .ghost-btn', 'تمام ٹیمپلیٹس'],
+        ['.section-header h2', 'CV بلڈر ورک اسپیس'],
+        ['.editor-panel h3', 'ایڈیٹر پینل'],
+        ['.editor-panel > p', 'بائیں جانب تفصیلات لکھیں، دائیں جانب لائیو پریویو دیکھیں، اور AI یا کلاؤڈ فیچرز استعمال کریں۔'],
+        ['label[for="fullName"]', 'پورا نام'],
+        ['label[for="jobTitle"]', 'پیشہ / جاب ٹائٹل'],
+        ['label[for="email"]', 'ای میل'],
+        ['label[for="phone"]', 'فون نمبر'],
+        ['label[for="city"]', 'شہر / ملک'],
+        ['label[for="website"]', 'ویب سائٹ / پورٹ فولیو'],
+        ['label[for="linkedin"]', 'لنکڈ اِن / پروفائل لنک'],
+        ['label[for="summary"]', 'پروفیشنل سمری'],
+        ['label[for="photoInput"]', 'پروفائل تصویر'],
+        ['label[for="skills"]', 'اسکلز (کاما سے الگ)'],
+        ['label[for="languages"]', 'زبانیں'],
+        ['label[for="certifications"]', 'سرٹیفکیٹس / کامیابیاں'],
+        ['label[for="templateSelect"]', 'منتخب ٹیمپلیٹ'],
+        ['label[for="accentColor"]', 'مرکزی رنگ'],
+        ['label[for="aiProvider"]', 'AI پرووائیڈر'],
+        ['label[for="aiLanguage"]', 'آؤٹ پٹ زبان'],
+        ['label[for="aiModel"]', 'ماڈل نام'],
+        ['label[for="aiTone"]', 'تحریری انداز'],
+        ['label[for="aiApiKey"]', 'اختیاری API key'],
+        ['label[for="targetJobTitle"]', 'مطلوبہ جاب ٹائٹل'],
+        ['label[for="targetCompany"]', 'کمپنی نام'],
+        ['label[for="hiringManager"]', 'ہائرنگ مینیجر'],
+        ['label[for="coverLetterTone"]', 'کور لیٹر ٹون'],
+        ['label[for="jobDescription"]', 'جاب ڈسکرپشن / ریکوائرمنٹس'],
+        ['label[for="coverLetter"]', 'کور لیٹر'],
+        ['label[for="authName"]', 'پورا نام'],
+        ['label[for="authEmail"]', 'اکاؤنٹ ای میل'],
+        ['label[for="authPassword"]', 'پاس ورڈ'],
+        ['label[for="cloudResumeTitle"]', 'کلاؤڈ CV ٹائٹل'],
+        ['#saveAiSettingsBtn', 'AI سیٹنگز محفوظ کریں'],
+        ['#clearAiSettingsBtn', 'AI key حذف کریں'],
+        ['#sampleBtn', 'نمونہ ڈیٹا لوڈ کریں'],
+        ['#saveBtn', 'لوکل ڈرافٹ محفوظ کریں'],
+        ['#loadBtn', 'لوکل ڈرافٹ لوڈ کریں'],
+        ['#resetBtn', 'فارم ری سیٹ کریں'],
+        ['#signupBtn', 'سائن اَپ'],
+        ['#loginBtn', 'لاگ اِن'],
+        ['#logoutBtn', 'لاگ آؤٹ'],
+        ['#saveCloudBtn', 'کلاؤڈ میں محفوظ کریں'],
+        ['#refreshCloudBtn', 'کلاؤڈ CVs ریفریش کریں'],
+        ['#refreshAdminBtn', 'ایڈمن پینل ریفریش کریں'],
+        ['#exportDocxBtn', 'CV DOCX ڈاؤن لوڈ'],
+        ['#exportCoverDocxBtn', 'کور لیٹر DOCX ڈاؤن لوڈ'],
+        ['#aiSummaryBtn', 'AI سمری بنائیں'],
+        ['#aiImproveSummaryBtn', 'AI سمری بہتر کرے'],
+        ['#aiSkillsBtn', 'AI اسکلز تجویز کرے'],
+        ['#aiImproveSkillsBtn', 'AI اسکلز بہتر کرے'],
+        ['#aiCoverLetterBtn', 'AI کور لیٹر بنائے'],
+        ['#aiImproveCoverLetterBtn', 'AI کور لیٹر بہتر کرے'],
+        ['#copyCoverLetterBtn', 'کور لیٹر کاپی کریں'],
+        ['#downloadCoverLetterBtn', 'کور لیٹر TXT ڈاؤن لوڈ'],
+        ['#exportPdfBtn', 'CV PDF ایکسپورٹ'],
+        ['#exportCoverPdfBtn', 'کور PDF ایکسپورٹ'],
+        ['#printBtn', 'موجودہ ویو پرنٹ کریں'],
+        ['#sampleSecondaryBtn', 'نمونہ پروفائل استعمال کریں']
+      ];
+      map.forEach(([selector, text]) => {
+        const element = document.querySelector(selector);
+        if (element) element.textContent = text;
+      });
+    }
+
+    function syncInputsFromState() {
+      els.fullName.value = state.fullName;
+      els.jobTitle.value = state.jobTitle;
+      els.email.value = state.email;
+      els.phone.value = state.phone;
+      els.city.value = state.city;
+      els.website.value = state.website;
+      els.linkedin.value = state.linkedin;
+      els.summary.value = state.summary;
+      els.skills.value = state.skills;
+      els.languages.value = state.languages;
+      els.certifications.value = state.certifications;
+      els.targetJobTitle.value = state.targetJobTitle || '';
+      els.targetCompany.value = state.targetCompany || '';
+      els.hiringManager.value = state.hiringManager || '';
+      els.coverLetterTone.value = state.coverLetterTone || 'professional';
+      els.jobDescription.value = state.jobDescription || '';
+      els.coverLetter.value = state.coverLetter || '';
+      els.showPhoto.checked = state.showPhoto;
+      els.templateSelect.value = state.templateId;
+      els.accentColor.value = state.accentColor;
+      renderExperienceInputs();
+      renderEducationInputs();
+      renderCoverLetterPreview();
+    }
+
+    function bindBasicInputs() {
+      [
+        ['fullName', 'fullName'],
+        ['jobTitle', 'jobTitle'],
+        ['email', 'email'],
+        ['phone', 'phone'],
+        ['city', 'city'],
+        ['website', 'website'],
+        ['linkedin', 'linkedin'],
+        ['summary', 'summary'],
+        ['skills', 'skills'],
+        ['languages', 'languages'],
+        ['certifications', 'certifications'],
+        ['targetJobTitle', 'targetJobTitle'],
+        ['targetCompany', 'targetCompany'],
+        ['hiringManager', 'hiringManager'],
+        ['coverLetterTone', 'coverLetterTone'],
+        ['jobDescription', 'jobDescription'],
+        ['coverLetter', 'coverLetter']
+      ].forEach(([elementKey, stateKey]) => {
+        els[elementKey].addEventListener('input', event => {
+          state[stateKey] = event.target.value;
+          renderPreview();
+          renderCoverLetterPreview();
+        });
+      });
+
+      [els.aiProvider, els.aiLanguage, els.aiModel, els.aiTone, els.aiApiKey].forEach(element => {
+        element?.addEventListener('input', () => {
+          updateAiUiByProvider();
+          setGlobalAiStatus('AI settings changed. Save them if you want to keep them in this browser.', '');
+        });
+      });
+
+      els.aiProvider?.addEventListener('change', () => {
+        updateAiUiByProvider();
+        setGlobalAiStatus('AI provider changed. Save settings if you want to keep this mode.', '');
+      });
+
+      els.showPhoto.addEventListener('change', event => {
+        state.showPhoto = event.target.checked;
+        renderPreview();
+      });
+
+      els.templateSelect.addEventListener('change', event => {
+        state.templateId = event.target.value;
+        const template = getTemplateById(state.templateId);
+        state.accentColor = template.accent;
+        els.accentColor.value = template.accent;
+        renderAll();
+      });
+
+      els.accentColor.addEventListener('input', event => {
+        state.accentColor = event.target.value;
+        renderPreview();
+      });
+
+      els.photoInput.addEventListener('change', event => {
+        const [file] = event.target.files || [];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          state.photo = reader.result;
+          renderPreview();
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function addExperienceItem() {
+      state.experience.push({ role: '', company: '', location: '', date: '', details: '' });
+      renderExperienceInputs();
+      renderPreview();
+    }
+
+    function addEducationItem() {
+      state.education.push({ degree: '', school: '', location: '', date: '', details: '' });
+      renderEducationInputs();
+      renderPreview();
+    }
+
+    function saveDraft() {
+      localStorage.setItem('eurocv-studio-draft', JSON.stringify(state));
+      alert('Draft saved in your browser.');
+    }
+
+    function loadDraft() {
+      const draft = localStorage.getItem('eurocv-studio-draft');
+      if (!draft) {
+        alert('No saved draft found in this browser yet.');
+        return;
+      }
+      state = { ...defaultState(), ...JSON.parse(draft) };
+      syncInputsFromState();
+      renderAll();
+      alert('Draft loaded successfully.');
+    }
+
+    function resetAll() {
+      if (!confirm('Reset the builder to default sample data?')) return;
+      state = defaultState();
+      els.photoInput.value = '';
+      syncInputsFromState();
+      renderAll();
+    }
+
+    function loadSampleProfile() {
+      state = {
+        ...defaultState(),
+        templateId: 'aurora-creative',
+        accentColor: '#7c3aed',
+        fullName: 'Sara Khalid',
+        jobTitle: 'Marketing Strategist',
+        email: 'sara.khalid@example.com',
+        phone: '+92 333 5558899',
+        city: 'Rawalpindi, Pakistan',
+        website: 'sarabrandlab.com',
+        linkedin: 'linkedin.com/in/sarakhalid',
+        summary: 'Marketing strategist with 7 years of experience building brand campaigns, growth funnels and content systems for consumer and B2B companies. Strong background in campaign planning, analytics, social media, paid performance and cross-team collaboration.',
+        skills: 'Brand Strategy, Campaign Planning, Meta Ads, Google Analytics, Content Marketing, Performance Marketing, Copywriting, Team Leadership',
+        languages: 'English - Fluent, Urdu - Native, Arabic - Intermediate',
+        certifications: 'Meta Certified Digital Marketing Associate, Top Campaign Award 2024, Speaker at Growth Meetup',
+        targetJobTitle: 'Senior Marketing Strategist',
+        targetCompany: 'Nova Growth Labs',
+        hiringManager: 'Recruitment Team',
+        coverLetterTone: 'confident',
+        jobDescription: 'Seeking a marketing strategist with experience in growth campaigns, paid media, analytics, content planning and cross-functional collaboration to improve acquisition and retention.',
+        coverLetter: '',
+        experience: [
+          {
+            role: 'Senior Marketing Strategist',
+            company: 'BrandForge Media',
+            location: 'Islamabad',
+            date: '2022 - Present',
+            details: 'Built multi-channel growth campaigns, improved lead quality, managed paid media budgets, and created reporting systems that helped leadership track CAC, ROAS and retention more accurately.'
+          },
+          {
+            role: 'Digital Marketing Specialist',
+            company: 'Launchwise Agency',
+            location: 'Lahore',
+            date: '2019 - 2022',
+            details: 'Handled paid social campaigns, content calendars, landing page messaging and weekly performance analysis for e-commerce and service brands.'
+          }
+        ],
+        education: [
+          {
+            degree: 'MBA Marketing',
+            school: 'NUST Business School',
+            location: 'Islamabad',
+            date: '2017 - 2019',
+            details: 'Studied brand strategy, consumer behaviour, digital analytics and strategic communication.'
+          },
+          {
+            degree: 'BBA',
+            school: 'University of the Punjab',
+            location: 'Lahore',
+            date: '2013 - 2017',
+            details: 'Focused on business communication, market research and advertising fundamentals.'
+          }
+        ]
+      };
+      els.photoInput.value = '';
+      syncInputsFromState();
+      renderAll();
+    }
+
+    function renderAll() {
+      renderFilters();
+      renderTemplateSelect();
+      renderTemplateGrid();
+      renderPreview();
+      renderCoverLetterPreview();
+    }
+
+    els.addExperienceBtn.addEventListener('click', addExperienceItem);
+    els.addEducationBtn.addEventListener('click', addEducationItem);
+    els.sampleBtn.addEventListener('click', loadSampleProfile);
+    els.sampleSecondaryBtn.addEventListener('click', loadSampleProfile);
+    els.saveBtn.addEventListener('click', saveDraft);
+    els.loadBtn.addEventListener('click', loadDraft);
+    els.resetBtn.addEventListener('click', resetAll);
+    els.printBtn.addEventListener('click', () => window.print());
+    els.exportPdfBtn.addEventListener('click', () => exportPdf('cv'));
+    els.exportCoverPdfBtn.addEventListener('click', () => exportPdf('cover'));
+    els.saveAiSettingsBtn.addEventListener('click', () => saveAiSettingsToStorage(false));
+    els.clearAiSettingsBtn.addEventListener('click', clearAiSettings);
+    els.aiSummaryBtn.addEventListener('click', () => generateSummary('suggest'));
+    els.aiImproveSummaryBtn.addEventListener('click', () => generateSummary('improve'));
+    els.aiSkillsBtn.addEventListener('click', () => generateSkills('suggest'));
+    els.aiImproveSkillsBtn.addEventListener('click', () => generateSkills('improve'));
+    els.aiCoverLetterBtn.addEventListener('click', () => generateCoverLetter('suggest'));
+    els.aiImproveCoverLetterBtn.addEventListener('click', () => generateCoverLetter('improve'));
+    els.copyCoverLetterBtn.addEventListener('click', copyCoverLetter);
+    els.downloadCoverLetterBtn.addEventListener('click', downloadCoverLetter);
+    els.signupBtn.addEventListener('click', signup);
+    els.loginBtn.addEventListener('click', login);
+    els.logoutBtn.addEventListener('click', logout);
+    els.saveCloudBtn.addEventListener('click', saveCloudResume);
+    els.refreshCloudBtn.addEventListener('click', refreshCloudResumes);
+    els.refreshAdminBtn.addEventListener('click', refreshAdminPanel);
+    els.exportDocxBtn.addEventListener('click', () => exportDocx('cv'));
+    els.exportCoverDocxBtn.addEventListener('click', () => exportDocx('cover'));
+
+    bindBasicInputs();
+    syncAiInputs();
+    syncInputsFromState();
+    renderAll();
+    renderCloudResumeList();
+    renderAdminPanel();
+    applyUrduUi();
+    refreshSession();
+  </script>
+</body>
+</html>
